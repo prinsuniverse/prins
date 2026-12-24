@@ -1,0 +1,32 @@
+PR!NS — ATUALIZAÇÃO TWITTER + PERFIL OFICIAL + STORE + PWA
+
+ESTA PASTA É A RAIZ DO SITE. Envie o conteúdo dela para a raiz do repositório GitHub, substituindo os arquivos com o mesmo nome. Preserve arquivos não incluídos no pacote.
+
+SUPABASE
+1. Faça backup do repositório e do banco.
+2. No projeto Supabase do PR!NS, abra SQL Editor > New query.
+3. Execute TODO o arquivo prins-social.sql desta versão. O script é idempotente e cria a tabela do perfil oficial compartilhado, com leitura e edição para contas autenticadas, e permite que as sete contas publiquem como PR!NS OFFICIAL.
+4. Não execute novamente os scripts antigos de Tweets/Diário/Comentários; eles já fazem parte da instalação anterior.
+
+TWITTER
+- Cartões limpos: avatar, nome/@, texto, mídia/link e ações reais.
+- Não exibe data/hora nem métricas cenográficas no cartão.
+- O editor mantém campos de personalização e métricas cenográficas separadas das interações reais.
+- Curtidas, comentários e retweets usam as tabelas reais existentes.
+- Cada integrante edita seu perfil individual. O perfil PR!NS OFFICIAL é compartilhado e pode ser editado por qualquer uma das sete contas autenticadas.
+
+STORE
+- Vitrine oficial visível às integrantes. Cadastro/remoção continua restrito à administradora.
+
+COMENTÁRIOS DA HISTÓRIA
+- Avatar usa a foto cadastrada em Integrantes, alinhado à esquerda do comentário. Para correspondência automática, o nome público da conta deve corresponder ao nome artístico ou nome real cadastrado no perfil de Integrantes.
+
+INSTALAÇÃO COMO APP (PWA)
+- Manifest, ícones e Service Worker incluídos.
+- Em Android/Chrome, use “Instalar app” no topo quando o navegador oferecer a instalação.
+- No iPhone/iPad, abra no Safari > Compartilhar > Adicionar à Tela de Início. O iOS não oferece o mesmo prompt automático do Chrome.
+- O PWA exige HTTPS; GitHub Pages fornece HTTPS.
+
+VALIDAÇÃO
+- JavaScript verificado com node --check.
+- A integração ao vivo com o projeto Supabase e as sete contas não pode ser validada nesta preparação. Após publicar, testar login, edição do perfil oficial com uma conta editor, postagem, curtida, comentário, retweet, upload de mídia, Store e instalação no celular.
