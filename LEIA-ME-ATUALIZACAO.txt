@@ -1,32 +1,31 @@
-PR!NS — ATUALIZAÇÃO TWITTER + PERFIL OFICIAL + STORE + PWA
+PR!NS — ATUALIZAÇÃO DE INTERFACE TWITTER / PWA
 
-ESTA PASTA É A RAIZ DO SITE. Envie o conteúdo dela para a raiz do repositório GitHub, substituindo os arquivos com o mesmo nome. Preserve arquivos não incluídos no pacote.
+1) SUPABASE
+- Abra SQL Editor > New query.
+- Execute novamente o arquivo prins-social.sql desta pasta.
+- Ele é idempotente e atualiza as permissões para exclusão de publicações próprias e publicações do perfil PR!NS OFFICIAL pelas contas admin/editor.
+- Não execute novamente os scripts antigos de tweets ou diário nesta etapa.
 
-SUPABASE
-1. Faça backup do repositório e do banco.
-2. No projeto Supabase do PR!NS, abra SQL Editor > New query.
-3. Execute TODO o arquivo prins-social.sql desta versão. O script é idempotente e cria a tabela do perfil oficial compartilhado, com leitura e edição para contas autenticadas, e permite que as sete contas publiquem como PR!NS OFFICIAL.
-4. Não execute novamente os scripts antigos de Tweets/Diário/Comentários; eles já fazem parte da instalação anterior.
+2) GITHUB PAGES
+- Envie o conteúdo desta pasta para a raiz do repositório, substituindo arquivos de mesmo nome.
+- Preserve arquivos extras do repositório que não estejam neste pacote.
+- Faça Commit changes e aguarde a implantação.
 
-TWITTER
-- Cartões limpos: avatar, nome/@, texto, mídia/link e ações reais.
-- Não exibe data/hora nem métricas cenográficas no cartão.
-- O editor mantém campos de personalização e métricas cenográficas separadas das interações reais.
-- Curtidas, comentários e retweets usam as tabelas reais existentes.
-- Cada integrante edita seu perfil individual. O perfil PR!NS OFFICIAL é compartilhado e pode ser editado por qualquer uma das sete contas autenticadas.
+3) O QUE MUDA
+- Twitter abre em uma timeline inspirada na navegação do X: Para você, Seguindo e abas personalizáveis nesta sessão.
+- O formulário de publicação só abre ao tocar no botão +.
+- Cada publicação tem menu (⋯) e opção Excluir, com confirmação. A exclusão é feita no Supabase.
+- As contagens reais aparecem compactadas (mil / mi); os números ilustrativos ficam apenas no editor e não aparecem no cartão público.
+- O botão Instalar app fica no rodapé, no final da página.
+- Store com botão de adicionar produto mais compacto.
+- A barra inferior do Twitter oferece atalhos para início, pesquisa, perfil, notificações e Store.
 
-STORE
-- Vitrine oficial visível às integrantes. Cadastro/remoção continua restrito à administradora.
+4) INSTALAÇÃO COMO APP
+- Android/Chrome: use o botão Instalar app no rodapé ou o menu do navegador.
+- iPhone/iPad: Safari > Compartilhar > Adicionar à Tela de Início.
 
-COMENTÁRIOS DA HISTÓRIA
-- Avatar usa a foto cadastrada em Integrantes, alinhado à esquerda do comentário. Para correspondência automática, o nome público da conta deve corresponder ao nome artístico ou nome real cadastrado no perfil de Integrantes.
-
-INSTALAÇÃO COMO APP (PWA)
-- Manifest, ícones e Service Worker incluídos.
-- Em Android/Chrome, use “Instalar app” no topo quando o navegador oferecer a instalação.
-- No iPhone/iPad, abra no Safari > Compartilhar > Adicionar à Tela de Início. O iOS não oferece o mesmo prompt automático do Chrome.
-- O PWA exige HTTPS; GitHub Pages fornece HTTPS.
-
-VALIDAÇÃO
-- JavaScript verificado com node --check.
-- A integração ao vivo com o projeto Supabase e as sete contas não pode ser validada nesta preparação. Após publicar, testar login, edição do perfil oficial com uma conta editor, postagem, curtida, comentário, retweet, upload de mídia, Store e instalação no celular.
+NOTAS
+- O botão Excluir aparece nas publicações próprias e nas publicações PR!NS OFFICIAL. Para o perfil oficial, as contas com papel admin/editor podem excluir.
+- A exclusão de um tweet apaga a publicação e as linhas relacionadas por cascata; os arquivos anexados são removidos do bucket quando as permissões permitem.
+- Faça backup do repositório antes de substituir arquivos.
+- Esta atualização passou por verificação de sintaxe JavaScript. A integração real deve ser testada no site publicado com as sete contas.

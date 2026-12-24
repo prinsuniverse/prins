@@ -141,3 +141,36 @@ drop policy if exists "home_gallery_admin_delete" on public.prins_home_gallery;
 create policy "home_gallery_admin_delete" on public.prins_home_gallery for delete to authenticated using(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 create index if not exists prins_home_gallery_sort_idx on public.prins_home_gallery(sort_order);
 notify pgrst,'reload schema';
+
+-- Exclusão de publicações: próprias publicações e qualquer publicação feita como PR!NS OFFICIAL.
+-- O projeto permite acesso apenas às sete contas convidadas; o perfil oficial é compartilhado entre elas.
+grant delete on public.tweet_posts to authenticated;
+drop policy if exists "tweets_delete_self_admin" on public.tweet_posts;
+drop policy if exists "tweets_delete_owner_or_official_members" on public.tweet_posts;
+create policy "tweets_delete_owner_or_official_members" on public.tweet_posts
+for delete to authenticated
+using (
+ user_id = auth.uid()
+ or (
+   author_name = 'PR!NS OFFICIAL'
+   and exists(select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','editor'))
+ )
+);
+notify pgrst, 'reload schema';
+
+-- Permite excluir arquivos de mídia anexados a publicações do perfil oficial compartilhado.
+drop policy if exists "prins_social_delete_official_media_members" on storage.objects;
+create policy "prins_social_delete_official_media_members" on storage.objects
+for delete to authenticated
+using (
+ bucket_id = 'prins-social'
+ and exists (
+   select 1 from public.tweet_media tm
+   join public.tweet_posts tp on tp.id = tm.post_id
+   join public.profiles pr on pr.id = auth.uid()
+   where tm.storage_path = name
+     and tp.author_name = 'PR!NS OFFICIAL'
+     and pr.role in ('admin','editor')
+ )
+);
+notify pgrst, 'reload schema';
