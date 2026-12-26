@@ -1,0 +1,16 @@
+PR!NS — Atualização de layout e feed (26/12)
+
+Alterações:
+- Removidos os três cards de atalho da página inicial.
+- Substituído o bloco "Momentos compartilhados" por um feed unificado com publicações do Twitter e do PR!NS Social.
+- X e coroa centralizados lado a lado no cabeçalho do Twitter; coroa abre PR!NS OFFICIAL.
+- Cartões de publicação e navegação inferior reduzidos.
+- Navegação inferior mantém quatro ícones: Início, Buscar, Notificações e Mensagens.
+- Botão de nova publicação permanece separado.
+- Perfil: Editar perfil e Voltar para o feed ficam discretos, lado a lado com o nome.
+- Perfis de outras integrantes são somente para visualização; o botão de edição aparece apenas no próprio perfil. PR!NS OFFICIAL mantém a edição compartilhada previamente definida.
+- Menu Criar do PR!NS Social contém Nova foto e Novo perfil, sem Novo texto ou ação adicional.
+
+Não há alteração de SQL. O feed unificado consulta social_posts e social_accounts; se a consulta Social não estiver disponível por permissões/tabelas, as publicações do Twitter continuam sendo exibidas.
+
+A sintaxe dos arquivos JavaScript foi verificada. A integração visual e as permissões reais devem ser confirmadas no ambiente Supabase/GitHub após publicação.

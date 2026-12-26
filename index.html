@@ -727,12 +727,7 @@ function editPinterestBoard(index){
 }
 function render(){
  const v=document.getElementById("view");
- if(page==="home")v.innerHTML=`<section class="home-intro"><section class="hero"><div class="home-welcome-tag">${esc(settings.heroEyebrow||'BEM-VINDOS AO NOSSO UNIVERSO')}</div><img class="hero-logo" src="${esc(settings.bannerUrl||settings.logoUrl||'logo-prins.png')}" alt="Banner oficial PR!NS"><div class="hero-content"><h1>${esc(settings.heroTitle||'Um universo de excelência.')}</h1><p>${esc(settings.heroDescription||'Histórias, personagens e memórias reunidos em um só lugar. Explore o site oficial e mergulhe no universo PR!NS, onde cada detalhe constrói a nossa história.')}</p><button class="btn" onclick="go('universe')">${esc(settings.heroButton||'Explorar história')}　↗</button></div></section></section>
- <nav class="home-shortcuts" aria-label="Acessos principais">
- <button class="home-shortcut" onclick="go('members')"><span class="shortcut-index">01</span><span class="shortcut-copy"><strong>Integrantes</strong><small>Conheça os sete integrantes, seus perfis e suas trajetórias.</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
- <button class="home-shortcut" onclick="go('pinterest')"><span class="shortcut-index">02</span><span class="shortcut-copy"><strong>Pinterest</strong><small>Explore os painéis visuais e as referências de cada integrante.</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
- <button class="home-shortcut" onclick="go('playlist')"><span class="shortcut-index">03</span><span class="shortcut-copy"><strong>Playlist</strong><small>Ouça a seleção musical e as playlists do universo PR!NS.</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></button>
-</nav>`;
+ if(page==="home")v.innerHTML=`<section class="home-intro"><section class="hero"><div class="home-welcome-tag">${esc(settings.heroEyebrow||'BEM-VINDOS AO NOSSO UNIVERSO')}</div><img class="hero-logo" src="${esc(settings.bannerUrl||settings.logoUrl||'logo-prins.png')}" alt="Banner oficial PR!NS"><div class="hero-content"><h1>${esc(settings.heroTitle||'Um universo de excelência.')}</h1><p>${esc(settings.heroDescription||'Histórias, personagens e memórias reunidos em um só lugar. Explore o site oficial e mergulhe no universo PR!NS, onde cada detalhe constrói a nossa história.')}</p><button class="btn" onclick="go('universe')">${esc(settings.heroButton||'Explorar história')}　↗</button></div></section></section>`;
  if(page==="members")v.innerHTML=`<div class="members-page-heading"><div><h1 class="page-title">${esc(settings.membersTitle||"Integrantes")}</h1><p class="page-desc">${esc(settings.membersSubtitle||"")}</p></div></div><div class="members-grid">${data.members.map(cardMember).join("")||empty("Nenhum integrante cadastrado.")}</div>${window.PRINS_CAN_EDIT?.()?`<div class="members-management-footer"><button class="btn ghost small" type="button" onclick="openMembersManager()">GERENCIAR INTEGRANTES</button></div>`:''}`;
  if(page==="universe")v.innerHTML=renderStories();
  if(page==="pinterest"){
@@ -877,10 +872,10 @@ applySettings();render();
 <script src="supabase-config.js"></script>
 <script src="prins-supabase.js?v=7"></script>
 <script src="prins-extras.js?v=7"></script>
-<script src="prins-social.js?v=8"></script>
-<script src="prins-social-app.js?v=2"></script>
+<script src="prins-social.js?v=9"></script>
+<script src="prins-social-app.js?v=3"></script>
 <script src="prins-notifications.js?v=3"></script>
-<script src="prins-community.js?v=2"></script>
+<script src="prins-community.js?v=3"></script>
 <script src="prins-cards.js?v=1"></script>
 
 <style id="members-manager-styles">

@@ -109,8 +109,7 @@ const members=()=>attempt(async()=>{const used=new Set(),rows=[];
   alert(legacy()?'Perfis criados!':'Perfis criados! Toque no seu perfil e depois em "Este é o meu perfil".')});
 function createMenu(){
   const body=sheet('Criar'),add=(t,fn)=>body.append(button(t,fn,'so-wide'));
-  add('Nova foto',()=>postForm({},'foto'));add('Novo perfil',()=>accountForm());
-  if(missing().length)add('Criar perfis dos integrantes',()=>{closeModal();members()})}
+  add('Nova foto',()=>postForm({},'foto'));add('Novo perfil',()=>accountForm());}
 function thumb(p){const a=byId(p.account_id),b=button('',()=>openPost(p.id),'so-photo');b.append(img(p.image_path,'',p.body||'Foto de '+(a?.name||'')));return b}
 function profileView(a){
   const box=el('section','so-profile'),top=el('div','so-top'),stats=el('div','so-stats');
