@@ -1,0 +1,8 @@
+PR!NS — Correção do feed inicial
+
+A página inicial mantém a apresentação de boas-vindas e recebe, logo abaixo, a seção Feed da comunidade.
+O feed combina publicações de tweet_posts e social_posts/social_accounts, em ordem cronológica.
+O carregamento é disparado também na abertura inicial do site, sem depender de clicar novamente em Início.
+Falhas isoladas de carregamento de Twitter ou Social não devem impedir a montagem da seção inicial.
+Os atalhos home-shortcuts continuam removidos.
+Não há alterações de SQL.
