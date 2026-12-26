@@ -54,3 +54,13 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
 
 .sx-comment-icon{width:18px;height:14px;min-width:18px;border:1.6px solid currentColor;border-radius:8px;position:relative;margin-right:3px;}
 .sx-comment-icon:after{content:"";position:absolute;left:2px;bottom:-5px;width:6px;height:6px;border-left:1.5px solid currentColor;transform:skewY(-35deg);background:#050505;}
+
+/* Ajustes aprovados para o cabeçalho e a navegação do Twitter */
+.sx-x-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sx-x-mark{margin-left:auto;display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;background:#090707;border:1px solid #3b0015;color:#eee;cursor:pointer}
+.sx-x-mark svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sx-x-top-actions,#sx-notifications{display:none!important}
+.sx-x-bottom{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-around;background:#050505;border-top:1px solid #32101f;padding:12px 8px calc(12px + env(safe-area-inset-bottom))}
+.sx-x-bottom button{position:relative;display:grid;place-items:center;min-width:48px;min-height:44px;background:transparent;border:0;color:#ddd}
+.sx-x-bottom button img{display:block;width:24px;height:24px;object-fit:contain}
+.sx-bottom-unread,.pn-bottom-dot{position:absolute;top:5px;right:9px;width:8px;height:8px;border-radius:50%;background:#79002d;border:1px solid #050505}
