@@ -257,3 +257,101 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
   .sx-profile-controls{gap:4px!important}
   .sx-profile-controls .sx-edit-profile,.sx-profile-controls .sx-back-feed{font-size:8px!important;padding:4px 5px!important}
 }
+
+/* Correções finais conforme as marcações de 26/12 */
+.sx-x-top{
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr!important;
+  align-items:center!important;
+  width:100%!important;
+}
+.sx-x-avatar-btn{grid-column:1!important;justify-self:start!important}
+.sx-x-brand-group{
+  display:contents!important;
+}
+.sx-x-brand{
+  grid-column:2!important;
+  justify-self:center!important;
+  width:32px!important;height:36px!important;
+  margin:0!important;
+}
+.sx-x-brand svg{width:25px!important;height:25px!important}
+.sx-x-mark{
+  grid-column:3!important;
+  justify-self:end!important;
+  width:39px!important;height:39px!important;
+  flex:0 0 39px!important;
+  margin:0 8px 0 0!important;
+}
+.sx-x-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
+.sx-profile-controls-row{
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  width:100%!important;
+  min-height:34px!important;
+  margin:5px 0 2px!important;
+}
+.sx-profile-controls{
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:7px!important;
+  width:auto!important;
+}
+.sx-profile-title-row{
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  width:100%!important;
+  margin:3px 0 6px!important;
+}
+.sx-profile-title-row h2{margin:0!important}
+.sx-profile-controls .sx-edit-profile,
+.sx-profile-controls .sx-back-feed{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  height:25px!important;
+  min-height:25px!important;
+  padding:3px 8px!important;
+  margin:0!important;
+  font-size:9px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  border-radius:2px!important;
+}
+.sx-profile-posts .sx-post{margin:0!important;padding:10px 11px 7px!important}
+.sx-profile-posts .sx-post-head .sx-avatar{width:32px!important;height:32px!important}
+.sx-profile-posts .sx-post-body{font-size:13px!important;margin:5px 0!important}
+.sx-profile-posts .sx-actions{display:flex!important;justify-content:space-around!important;align-items:center!important;width:100%!important;margin:3px auto 0!important;padding:4px 12px!important}
+.sx-profile-posts .sx-actions button{flex:1 1 0!important;display:flex!important;justify-content:center!important;align-items:center!important}
+.sx-x-bottom{
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:space-evenly!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 auto!important;
+  padding:0 12px env(safe-area-inset-bottom)!important;
+  box-sizing:border-box!important;
+}
+.sx-x-bottom button{
+  flex:1 1 25%!important;
+  width:25%!important;
+  max-width:25%!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  margin:0!important;
+}
+.sx-x-bottom button img{width:22px!important;height:22px!important;object-fit:contain!important}
+@media(max-width:650px){
+ .sx-x-mark{margin-right:8px!important}
+ .sx-profile-controls-row{min-height:30px!important}
+ .sx-profile-controls{gap:5px!important}
+ .sx-profile-controls .sx-edit-profile,.sx-profile-controls .sx-back-feed{font-size:8px!important;padding:3px 6px!important}
+}
