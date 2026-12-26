@@ -30,7 +30,7 @@
 .sx-timeline{min-height:40vh}.sx-post{position:relative;padding:17px 16px 11px;border:0;border-bottom:1px solid #24151b;background:#050505}.sx-post-head{align-items:flex-start}.sx-who{padding-top:3px}.sx-post-body{font-size:15px;line-height:1.5;margin:11px 0 12px}.sx-actions{display:flex;justify-content:space-between;gap:0;border-top:1px solid #20151a;margin-top:11px;padding-top:4px}.sx-actions button{padding:9px 7px;color:#a99da2;font-size:12px}.sx-actions button:hover,.sx-actions button.saved{color:#d6a1b6}.sx-post-menu-wrap{margin-left:auto;position:relative}.sx-post-menu{border:0;background:none;color:#96878d;font-size:23px;line-height:1;padding:2px 5px;cursor:pointer}.sx-post-menu-pop{position:absolute;right:0;top:26px;z-index:5;min-width:155px;padding:5px;background:#170e12;border:1px solid #51253a;box-shadow:0 8px 24px #000}.sx-post-menu-pop[hidden]{display:none}.sx-post-menu-pop button{width:100%;text-align:left;background:none;border:0;color:#e9dfe3;padding:11px 12px;cursor:pointer;font-size:12px}.sx-post-menu-pop button:hover{background:#2a111c;color:#fff}.sx-fab-compose{position:fixed;right:max(22px,calc((100vw - 760px)/2 + 22px));bottom:88px;z-index:12;width:58px;height:58px;border:0;border-radius:50%;background:#4a0b25;color:#fff;font:34px Arial,sans-serif;box-shadow:0 5px 22px #0009;cursor:pointer}.sx-x-bottom{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);height:60px;padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:center;border-top:1px solid #24151b;background:#050505f2;backdrop-filter:blur(10px)}.sx-x-bottom button{flex:1;height:100%;border:0;background:none;color:#a99da2;font-size:25px;cursor:pointer}.sx-x-bottom button.active,.sx-x-bottom button:hover{color:#eee}.sx-x-bottom button img{display:block;width:25px;height:25px;object-fit:contain;margin:auto}.sx-x-bottom button{display:flex;align-items:center;justify-content:center}
 .sx-compose-modal[hidden]{display:none}.sx-compose-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}.sx-compose-backdrop{position:absolute;inset:0;background:#000c}.sx-compose-dialog{position:relative;width:min(620px,100%);max-height:92vh;overflow:auto;background:#0e090c;border:1px solid #55223a;box-shadow:0 18px 60px #000}.sx-compose-close{position:absolute;right:12px;top:10px;z-index:3;border:0;background:none;color:#eee;font-size:27px;cursor:pointer}.sx-compose-dialog .sx-composer{margin:0;border:0;padding:22px 18px 18px}.sx-compose-dialog .sx-composer-top{padding-right:25px}.sx-compose-dialog .sx-compose-bottom{position:sticky;bottom:0;background:#0d090b;padding:10px 0}.sx-notification-panel{margin:0;border-left:0;border-right:0}.sx-inline-comments{flex-direction:column}.sx-inline-comments[hidden]{display:none}.sx-inline-comments .btn{align-self:flex-end}.sx-add-product-btn{min-height:29px!important;padding:6px 11px!important;font-size:10px!important;justify-self:start}.sx-product-copy{padding:10px;gap:6px}.sx-product-copy .btn{min-height:26px;padding:5px 8px;font-size:9px;justify-self:start}.sx-profile .sx-counts b{margin-left:0}
 footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-size:10px;letter-spacing:.06em}
-.home-shortcuts{display:none!important}
+
 @media(max-width:650px){.sx-x-shell{margin:0 -12px;width:calc(100% + 24px);border-left:0;border-right:0}.sx-post{padding:14px 13px 9px}.sx-post-body{font-size:14px}.sx-actions button{font-size:11px;padding:9px 4px}.sx-fab-compose{right:18px;bottom:78px;width:54px;height:54px}.sx-x-bottom{height:58px}.sx-x-tabs button{min-width:94px;padding:15px 10px 12px;font-size:12px}.sx-compose-modal{padding:0;align-items:end}.sx-compose-dialog{width:100%;max-height:94dvh;border-left:0;border-right:0;border-bottom:0}.sx-compose-dialog .sx-composer{padding:24px 14px calc(14px + env(safe-area-inset-bottom))}.sx-compose-dialog .sx-metric-grid{grid-template-columns:1fr 1fr}.sx-store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ajustes solicitados: coroa como atalho do perfil oficial e engajamentos sem estrela. */
@@ -64,3 +64,38 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
 .sx-x-bottom button{position:relative;display:grid;place-items:center;min-width:48px;min-height:44px;background:transparent;border:0;color:#ddd}
 .sx-x-bottom button img{display:block;width:24px;height:24px;object-fit:contain}
 .sx-bottom-unread,.pn-bottom-dot{position:absolute;top:5px;right:9px;width:8px;height:8px;border-radius:50%;background:#79002d;border:1px solid #050505}
+
+/* PR!NS Twitter: navegação completa, métricas e perfil */
+.sx-x-mark{width:56px!important;height:56px!important;border:1px solid #3b0015!important;background:#090707!important;border-radius:2px}
+.sx-x-mark svg{width:42px!important;height:34px!important;fill:#f5f1f3!important;stroke:#f5f1f3!important;stroke-width:1.2!important}
+.sx-x-bottom{display:flex!important;width:100%;min-height:76px!important;box-sizing:border-box;gap:0!important;justify-content:space-around!important;align-items:center!important;padding:10px 5px calc(10px + env(safe-area-inset-bottom))!important;margin-top:18px!important}
+.sx-x-bottom button{display:flex!important;flex:1 1 25%!important;max-width:25%!important;min-width:0!important;min-height:54px!important;align-items:center!important;justify-content:center!important;padding:8px!important}
+.sx-x-bottom button img{width:30px!important;height:30px!important;object-fit:contain!important}
+.sx-fab-compose{position:fixed!important;right:22px!important;bottom:100px!important;z-index:20!important;width:58px!important;height:58px!important}
+.sx-actions{display:flex!important;justify-content:space-between!important;gap:12px!important;padding:13px 8px!important}
+.sx-actions button{flex:1 1 0!important;min-width:0!important;justify-content:center!important;gap:9px!important;font-size:14px!important}
+.sx-actions .sx-action-icon{font-size:24px!important;min-width:26px!important}
+.sx-actions button>span:last-child{font-size:14px!important;font-weight:500!important}
+.sx-profile-main{position:relative!important;padding:0 18px 18px!important}
+.sx-profile-main>.sx-avatar{position:relative!important;margin-top:-48px!important;margin-bottom:10px!important;border:3px solid #050505!important}
+.sx-profile-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 14px}
+.sx-profile-controls .sx-edit-profile,.sx-profile-controls .sx-back-feed{min-height:34px!important;padding:7px 13px!important;font-size:12px!important;letter-spacing:.02em!important}
+.sx-profile-controls .sx-back-feed{margin-left:auto}
+.sx-profile-main h2{margin-top:8px!important}
+.sx-profile .sx-cover{min-height:190px!important}
+.sx-profile-posts{padding-top:8px}
+.sx-home-social{display:block!important}
+@media(max-width:650px){
+ .sx-x-bottom{min-height:72px!important}
+ .sx-x-bottom button img{width:28px!important;height:28px!important}
+ .sx-fab-compose{bottom:92px!important;right:18px!important}
+ .sx-profile .sx-cover{min-height:150px!important}
+}
+
+/* Final mobile layout: remove artificial blank area and keep all four nav items visible */
+.sx-x-shell{min-height:0!important;padding-bottom:86px!important}
+.sx-timeline{min-height:0!important}
+.sx-x-bottom{position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,100%)!important;height:72px!important;min-height:72px!important;z-index:30!important;display:flex!important;justify-content:space-around!important;align-items:center!important;background:#050505f5!important;border-top:1px solid #32101f!important}
+.sx-x-bottom button{flex:1 1 25%!important;width:25%!important;max-width:25%!important;height:100%!important;min-height:52px!important}
+.sx-x-bottom button img{width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important}
+.sx-fab-compose{bottom:92px!important;z-index:31!important}
