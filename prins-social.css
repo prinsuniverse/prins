@@ -423,3 +423,141 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
  .sx-profile-identity-row .sx-profile-controls{gap:4px!important}
  .sx-profile-identity-row .sx-profile-controls button{font-size:8px!important;padding:3px 5px!important}
 }
+
+/* Ajuste definitivo: controles na mesma linha e centralizados ao avatar */
+.sx-profile-main .sx-profile-identity-row{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:92px!important;
+  min-height:92px!important;
+  margin-top:-46px!important;
+  margin-bottom:8px!important;
+  padding:0!important;
+  gap:10px!important;
+}
+.sx-profile-main .sx-profile-identity-row>.sx-avatar{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:0 0 92px!important;
+  width:92px!important;
+  height:92px!important;
+  min-width:92px!important;
+  min-height:92px!important;
+  max-width:92px!important;
+  max-height:92px!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  clip-path:circle(50% at 50% 50%)!important;
+}
+.sx-profile-main .sx-profile-identity-row>.sx-avatar img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:50%!important;
+}
+.sx-profile-main .sx-profile-identity-row>.sx-profile-controls{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  align-self:center!important;
+  gap:7px!important;
+  width:auto!important;
+  max-width:calc(100% - 102px)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.sx-profile-main .sx-profile-identity-row>.sx-profile-controls button{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:3px 8px!important;
+  font-size:9px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  border-radius:2px!important;
+}
+.sx-profile-main .sx-profile-title-row{margin:0!important;padding:0!important}
+.sx-post-head>.sx-avatar,
+.sx-profile-posts .sx-post-head>.sx-avatar{
+  position:relative!important;
+  display:flex!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  max-width:38px!important;
+  max-height:38px!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  clip-path:circle(50% at 50% 50%)!important;
+}
+.sx-post-head>.sx-avatar img,
+.sx-profile-posts .sx-post-head>.sx-avatar img{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:50%!important;
+}
+.sx-profile-posts .sx-post-head>.sx-avatar{
+  flex-basis:34px!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;
+  max-width:34px!important;max-height:34px!important;
+}
+@media(max-width:650px){
+ .sx-profile-main .sx-profile-identity-row{
+   height:82px!important;min-height:82px!important;margin-top:-41px!important;
+ }
+ .sx-profile-main .sx-profile-identity-row>.sx-avatar{
+   flex-basis:82px!important;width:82px!important;height:82px!important;
+   min-width:82px!important;min-height:82px!important;
+   max-width:82px!important;max-height:82px!important;
+ }
+ .sx-profile-main .sx-profile-identity-row>.sx-profile-controls{
+   gap:4px!important;max-width:calc(100% - 90px)!important;
+ }
+ .sx-profile-main .sx-profile-identity-row>.sx-profile-controls button{
+   height:24px!important;min-height:24px!important;max-height:24px!important;
+   padding:3px 5px!important;font-size:8px!important;
+ }
+}
