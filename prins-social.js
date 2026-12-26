@@ -61,13 +61,15 @@ const mo=new MutationObserver(decorateChapterComments);mo.observe(document.docum
 window.go=function(p){
   window.page=p;
   oldGo?.(p);
-  if(['tweets','store','profile','home'].includes(p)){
+  if(p==='home')homeFeedBooted=false;
+  if(['tweets','store','profile'].includes(p)){
     renderSocial().catch(e=>{
       console.error('PR!NS: falha ao carregar a área social',e);
       const v=$('#view');
       if(v)v.innerHTML=`<p class="notice">Não foi possível carregar esta área: ${esc(e.message||'erro inesperado')}</p>`;
     });
   }
+  if(p==='home')scheduleHomeFeed();
 };
 // Add Store entry without intercepting the global render function.
 const nav=$('#nav');
@@ -76,9 +78,43 @@ if(nav&&!nav.querySelector('[data-page="store"]')){
   b.dataset.page='store';b.textContent='Store';
   nav.insertBefore(b,nav.querySelector('[data-page="playlist"]')||null);
 }
-// Carrega o feed unificado também na abertura inicial do site, sem exigir clique em Início.
-if(window.page==='home'){
-  Promise.resolve().then(()=>renderSocial()).catch(e=>console.error('PR!NS: falha ao carregar feed inicial',e));
+// Inicialização confiável do feed inicial: aguarda sessão e renderização base da página.
+let homeFeedBooted=false;
+async function bootHomeFeed(){
+  if(homeFeedBooted||window.page!=='home'||!db()||!uid())return;
+  homeFeedBooted=true;
+  try{
+    // Reexecuta o render original para garantir que o conteúdo de boas-vindas já exista.
+    oldGo?.('home');
+    await renderSocial();
+  }catch(e){
+    homeFeedBooted=false;
+    console.error('PR!NS: falha ao carregar feed inicial',e);
+  }
+}
+function scheduleHomeFeed(){
+  if(window.page!=='home')return;
+  // Duas passagens permitem que o render principal termine antes da inserção do feed.
+  Promise.resolve().then(()=>bootHomeFeed());
+}
+const homeAuth=db()?.auth;
+if(homeAuth?.onAuthStateChange){
+  homeAuth.onAuthStateChange((_event,session)=>{
+    if(session?.user){
+      homeFeedBooted=false;
+      scheduleHomeFeed();
+    }
+  });
+}
+if(homeAuth?.getSession){
+  homeAuth.getSession().then(({data,error})=>{
+    if(!error&&data?.session?.user)scheduleHomeFeed();
+  }).catch(e=>console.warn('PR!NS: não foi possível verificar sessão para feed inicial',e));
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',scheduleHomeFeed,{once:true});
+}else{
+  scheduleHomeFeed();
 }
 const twitter=nav?.querySelector('[data-page="tweets"]');
 if(twitter)twitter.innerHTML='Twitter';
