@@ -1,0 +1,16 @@
+.so-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.so-list{display:grid;gap:14px;max-width:560px}
+.so-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:560px}
+.so-grid .so-photo img{aspect-ratio:1;object-fit:cover}
+.so-photo{display:block;width:100%;padding:0;border:0;background:#111;cursor:pointer;min-height:80px}
+.so-photo img{display:block;width:100%}
+.so-who{display:flex;gap:10px;align-items:center;background:none;border:0;color:inherit;text-align:left;padding:0;cursor:pointer;flex:none}
+.so-who small{display:block;opacity:.7}
+.so-av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #8a1238;display:grid;place-items:center;flex:none}
+.so-strip{display:flex;gap:18px;overflow-x:auto;padding:10px 0}
+.so-post p,.so-com p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.so-overlay{position:fixed;inset:0;z-index:50;background:#000d;overflow:auto;padding:12px}
+.so-sheet{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.so-sheet>.so-row:first-child{justify-content:space-between}
+.so-form,.so-form label{display:grid;gap:6px}
+.so-sheet :is(input,textarea,select){width:100%;box-sizing:border-box;background:#000;color:#eee;border:1px solid #3b0015;border-radius:8px;padding:10px;font:inherit;font-size:16px}

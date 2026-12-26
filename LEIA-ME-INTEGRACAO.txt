@@ -1,0 +1,23 @@
+PR!NS — PACOTE INTEGRADO
+
+Este pacote reúne os módulos da versão Twitter/Store/Home com os módulos Social e Photocards enviados pela sua amiga.
+
+NAVEGAÇÃO
+- Twitter: módulo existente do PR!NS (mantido).
+- Store: módulo existente do PR!NS (mantido no arquivo prins-social.js).
+- Social: módulo adicional da sua amiga, carregado por prins-community.js.
+- Photocards: módulo adicional da sua amiga, carregado por prins-cards.js.
+
+ARQUIVOS NOVOS
+- prins-community.js / prins-community.css
+- prins-cards.js / prins-cards.css
+- sql/: scripts SQL originais enviados pela amiga, guardados para referência.
+
+BANCO DE DADOS
+O SQL COPIAR-NO-SUPABASE.sql já foi executado conforme informado. Não execute novamente os scripts SQL deste pacote sem verificar antes o estado do banco. O módulo Twitter usa as tabelas tweet_* e prins_*; Social usa social_*; Photocards usa photocards, binder_cards e card_trades. São módulos separados e coexistem.
+
+PUBLICAÇÃO
+Extraia o ZIP e envie o conteúdo da pasta prins para a raiz do repositório GitHub, substituindo arquivos de mesmo nome. Preserve arquivos extras que já existam no repositório. Não apague o repositório inteiro.
+
+IMPORTANTE
+O pacote foi integrado estaticamente e os scripts JavaScript foram verificados quanto à sintaxe. Ainda é necessário testar as páginas Social e Photocards no site publicado, autenticado no Supabase, incluindo upload de imagens, binder e trocas. A existência dos módulos não garante que as permissões e o bucket estejam configurados corretamente.

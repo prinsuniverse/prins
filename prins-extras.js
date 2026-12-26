@@ -78,10 +78,26 @@ function panel(){
   const items=!spot?list:list.filter(c=>overlaps(place(c),spot)),box=make('div','pc-list');
   if(!items.length)box.append(make('p','pc-empty','Seja a primeira pessoa a comentar.'));
   items.forEach(c=>{const item=make('div','pc-item');
-    item.append(make('b','',c.author_name),make('small','',new Date(c.created_at).toLocaleString('pt-BR')));
+    const member=(data.members||[]).find(m=>[m.name,m.real].some(v=>(v||'').trim().toLowerCase()===(c.author_name||'').trim().toLowerCase()));
+    const portrait=make('span','pc-member-avatar');
+    if(member?.photo){const photo=make('img');photo.src=member.photo;photo.alt=`Foto de ${c.author_name}`;portrait.append(photo)}else portrait.textContent=(c.author_name||'P').trim().slice(0,1).toUpperCase();
+    item.append(portrait,make('b','pc-comment-author',c.author_name),make('small','',new Date(c.created_at).toLocaleString('pt-BR')));
     if(c.quote&&c.quote!==quote)item.append(make('em','',`“${c.quote}”`));
     item.append(make('p','',c.body));
-    if(c.user_id===me()?.id||me()?.role==='admin'){const del=make('button','pc-del','Excluir');del.onclick=async()=>{const {error}=await db().from('chapter_comments').delete().eq('id',c.id);if(error)alert(error.message);else load()};item.append(del)}
+    // A ação de excluir fica oculta e só aparece ao pressionar/segurar o comentário.
+    if(c.user_id===me()?.id||me()?.role==='admin'){
+      const menu=make('div','pc-comment-menu');
+      const del=make('button','pc-del','Excluir comentário');
+      del.type='button';
+      del.onclick=async e=>{e.stopPropagation();if(!confirm('Excluir este comentário?'))return;const {error}=await db().from('chapter_comments').delete().eq('id',c.id);if(error)alert(error.message);else load()};
+      menu.append(del);item.append(menu);
+      let pressTimer=null;
+      const showMenu=()=>{box.querySelectorAll('.pc-comment-menu.is-open').forEach(x=>{if(x!==menu)x.classList.remove('is-open')});menu.classList.add('is-open')};
+      item.addEventListener('pointerdown',e=>{if(e.target.closest('.pc-comment-menu'))return;pressTimer=setTimeout(showMenu,550)});
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>item.addEventListener(ev,()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}));
+      item.addEventListener('contextmenu',e=>{e.preventDefault();showMenu()});
+      item.addEventListener('click',e=>{if(!e.target.closest('.pc-comment-menu'))menu.classList.remove('is-open')});
+    }
     box.append(item)});
   const input=make('textarea');input.placeholder='Escreva um comentário';input.maxLength=2000;input.value=draft;
   const send=make('button','btn','Comentar');
@@ -126,20 +142,4 @@ document.addEventListener('selectionchange',()=>{
 });
 const baseReader=window.renderReader;window.renderReader=()=>{baseReader();decorate()};
 
-// Atualizações
-const safeUrl=u=>{try{const url=new URL(/^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u);return /^https?:$/.test(url.protocol)?url.href:''}catch{return ''}};
-const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
-function updates(editing=null){
-  const v=document.getElementById('view'),can=window.PRINS_CAN_EDIT?.(),old=editing===null?{}:data.posts[editing];
-  v.innerHTML=`<h1 class="page-title">Atualizações</h1>${can?`<form class="card up-form"><input name="title" required placeholder="Título" value="${esc(old.title||'')}"><textarea name="text" rows="4" placeholder="O que há de novo?">${esc(old.text||'')}</textarea><input name="link" placeholder="Link (opcional)" value="${esc(old.link||'')}"><button class="btn">${editing===null?'Publicar':'Salvar'}</button></form>`:''}
-  <div class="up-list">${data.posts.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<article class="card"><small>${esc(p.date||'')}</small><h2>${esc(p.title)}</h2><p>${linkify(p.text||'')}</p>${safeUrl(p.link||'')&&p.link?`<a class="btn" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Abrir link</a>`:''}${can?`<div><button class="pc-del" data-edit="${i}">Editar</button> <button class="pc-del" data-del="${i}">Excluir</button></div>`:''}</article>`).join('')||'<p>Nenhuma atualização ainda.</p>'}</div>`;
-  v.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-    if(f.link.trim()&&!safeUrl(f.link.trim()))return alert('Link inválido.');
-    const post={...old,title:f.title.trim(),text:f.text.trim(),link:f.link.trim()?safeUrl(f.link.trim()):'',date:old.date||new Date().toLocaleDateString('pt-BR')};
-    if(editing===null)data.posts.push(post);else data.posts[editing]=post;
-    e.target.querySelector('button').disabled=true;await save();updates()});
-  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{updates(+b.dataset.edit);scrollTo(0,0)});
-  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta atualização?'))return;data.posts.splice(+b.dataset.del,1);await save();updates()});
-}
-const baseRender=window.render;window.render=(...a)=>{baseRender(...a);if(page==='updates')updates()};
 })();

@@ -495,14 +495,18 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:560px){.reader-top{flex-direction:column!important}.reader-top-actions{width:100%!important}.story-collection-label{gap:8px!important;padding:10px 12px!important}.spotify-embed-expanded{height:352px!important}}
 </style>
 
-<link rel="stylesheet" href="prins-extras.css?v=14">
+<link rel="stylesheet" href="prins-extras.css?v=7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-title" content="PR!NS">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
-<script src="prins-theme.js?v=14"></script>
-<link rel="stylesheet" href="prins-social.css?v=14">
-<link rel="stylesheet" href="prins-cards.css?v=14">
+<script src="prins-theme.js?v=7"></script>
+<link rel="stylesheet" href="prins-social.css?v=5">
+<link rel="stylesheet" href="prins-community.css?v=1">
+<link rel="stylesheet" href="prins-cards.css?v=1">
 </head>
 <body class="auth-locked">
 <div id="prinsAuthGate">
@@ -526,9 +530,9 @@ html,body{max-width:100%;overflow-x:hidden}
   <button data-page="home" class="active"><span class="ico">✧</span>Início</button>
   <button data-page="members"><span class="ico">♙</span>Integrantes</button>
   <button data-page="universe"><span class="ico">▤</span>História</button>
-  <button data-page="updates"><span class="ico">✦</span>Atualizações</button>
-<button data-page="cards"><span class="ico">▣</span>Photocards</button>
-<button data-page="social"><span class="ico">@</span>Social</button>
+  <button data-page="tweets">Twitter</button>
+  <button data-page="social"><span class="ico">＠</span>Social</button>
+  <button data-page="cards"><span class="ico">▣</span>Photocards</button>
 <button data-page="pinterest"><span class="ico">↗</span>Pinterest</button>
   <button data-page="playlist"><span class="ico">♫</span>Playlist</button>
   <button data-page="admin"><span class="ico">⚙</span>Painel administrativo</button>
@@ -538,7 +542,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <main>
  <div class="top"><div><div class="eyebrow" id="topEyebrow"></div><div style="font-size:12px;color:var(--muted)" id="topSubtitle"></div></div><div class="topright"><span id="prinsUserStatus"></span><button class="btn ghost small" id="prinsLogout" type="button">Sair</button><button class="btn small" id="editSiteButton" onclick="go('admin')">＋ Editar site</button></div></div>
  <div id="view"></div>
- <footer><span id="footerLeft">UNIVERSO PR!NS · PROJETO DE FÃS</span><span id="footerRight">FEITO COM ♡ PELA EQUIPE PR!NS</span></footer>
+ <footer><span id="footerLeft">UNIVERSO PR!NS · PROJETO DE FÃS</span><span id="footerRight">FEITO COM ♡ PELA EQUIPE PR!NS</span><button class="btn ghost small sx-install-btn" id="prinsInstallApp" type="button">＋ Instalar app</button></footer>
 </main>
 </div>
 <script>
@@ -869,10 +873,11 @@ applySettings();render();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="prins-supabase.js?v=14"></script>
-<script src="prins-extras.js?v=14"></script>
-<script src="prins-social.js?v=14"></script>
-<script src="prins-cards.js?v=14"></script>
+<script src="prins-supabase.js?v=7"></script>
+<script src="prins-extras.js?v=7"></script>
+<script src="prins-social.js?v=5"></script>
+<script src="prins-community.js?v=1"></script>
+<script src="prins-cards.js?v=1"></script>
 
 <style id="members-manager-styles">
 .edit-only{display:none}
@@ -889,6 +894,24 @@ applySettings();render();
 .member-manager-row .btn{min-height:30px;padding:6px 12px;font-size:10px}
 @media(max-width:560px){.members-page-heading{align-items:flex-start}.members-management-actions{width:100%;justify-content:flex-start}.member-manager-modal{padding:13px}.member-manager-row{gap:8px;padding:8px}.member-manager-avatar{width:36px;height:36px;flex-basis:36px}}
 </style>
+
+<script>
+(()=>{
+ let installPrompt=null;
+ const button=document.getElementById('prinsInstallApp');
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(isStandalone&&button){button.textContent='App instalado';button.disabled=true;}
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(button){button.hidden=false;button.disabled=false;}});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;if(button){button.textContent='App instalado';button.disabled=true;}});
+ if(button)button.addEventListener('click',async()=>{
+  if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice?.outcome==='accepted'){button.textContent='App instalado';button.disabled=true;}return;}
+  if(isIOS){alert('Para instalar o PR!NS no iPhone/iPad: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.');return;}
+  alert('Para instalar o PR!NS: use o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. No Chrome para Android, essa opção aparece no menu ⋮.');
+ });
+ if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA indisponível:',err)));}
+})();
+</script>
 </body></html>
 
 <style id="prins-v16-refinements">

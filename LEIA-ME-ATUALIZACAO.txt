@@ -29,3 +29,11 @@ NOTAS
 - A exclusão de um tweet apaga a publicação e as linhas relacionadas por cascata; os arquivos anexados são removidos do bucket quando as permissões permitem.
 - Faça backup do repositório antes de substituir arquivos.
 - Esta atualização passou por verificação de sintaxe JavaScript. A integração real deve ser testada no site publicado com as sete contas.
+
+ATUALIZAÇÃO VISUAL ADICIONAL — 24/12/2026
+- O símbolo da coroa no topo do Twitter abre o perfil PR!NS OFFICIAL.
+- Feed simplificado para as abas Para você e Seguindo, mantendo a opção de criar abas personalizadas.
+- Removido o ícone de estrela/salvar das publicações. Ações exibidas: curtida, retweet e comentário.
+- A curtida mostra o coração preenchido quando a pessoa já curtiu; contagens usam os registros reais de curtidas, retweets e comentários.
+- Removido o botão de remoção dos cards da Store. A administração foi concentrada no botão Gerenciar produtos, no final da página.
+- Mantidos os arquivos de instalação PWA, configuração Supabase e scripts SQL já existentes. Esta atualização visual não exige novo SQL.
