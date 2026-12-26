@@ -1,0 +1,24 @@
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;max-width:760px}
+.pcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcard-face{padding:0;border:2px solid #8a1238;border-radius:10px;overflow:hidden;background:#111;cursor:pointer;aspect-ratio:55/85;display:block;width:100%}
+.pcard-face img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard-info{display:flex;flex-direction:column;overflow-wrap:anywhere}.pcard-info small{opacity:.7}
+.rar-especial .pcard-face{border-color:#c9c9d1;box-shadow:0 0 10px #c9c9d155}
+.rar-raro .pcard-face{border-color:#e0a2c0;box-shadow:0 0 14px #d9467a99}
+.pcard-big{max-width:260px;margin:0 auto}
+.binder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;padding:10px;background:#1b1013;border:2px solid #3b0015;border-radius:12px}
+.pocket{background:#0b0708;border:1px dashed #5a2035;border-radius:8px;padding:5px;min-height:120px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pocket .pcard-info{font-size:11px}.pocket .so-row{margin:0;justify-content:center}
+.pocket-empty{margin:auto;opacity:.4;font-size:12px}
+.so-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.stock{font-weight:600;color:#e0a2c0}.stock.sold{color:#ff7a7a}
+.so-trade p{overflow-wrap:anywhere}.pocket .stock{display:none}
+/* binder em formato de fichário */
+.folder{position:relative;max-width:520px;padding:12px 10px 12px 26px;border-radius:6px 20px 20px 6px;box-shadow:inset 6px 0 12px #0006,0 8px 20px #0006}
+.rings{position:absolute;left:-7px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-evenly}
+.rings i{display:block;width:26px;height:10px;border-radius:9px;background:linear-gradient(#fff,#888);box-shadow:0 2px 3px #0008}
+.folder .binder{grid-template-columns:repeat(2,1fr);background:#ffffff14;border:0;padding:8px}
+.folder .pocket{background:#00000055;border:3px solid #ffffff40;aspect-ratio:auto;min-height:230px;color:#f1ecee}
+.folder .pocket .pcard-info{font-size:12px}
+html[data-theme="light"] .folder{filter:invert(1) hue-rotate(180deg)}
+html[data-theme="light"] .folder :is(img,.pc-dot){filter:none!important}
