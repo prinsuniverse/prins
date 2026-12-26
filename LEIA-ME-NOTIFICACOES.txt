@@ -1,0 +1,14 @@
+PR!NS — atualização de navegação e notificações
+
+Arquivos adicionados/alterados:
+- index.html: carrega os novos recursos de notificação.
+- prins-notifications.js: sino, painel e barra inferior do Twitter.
+- prins-notifications.css: aparência responsiva.
+- nav-home.png, nav-search.png, nav-bell.png, nav-message.png: ícones recortados da imagem enviada.
+- sql/08_notificacoes.sql: tabela, políticas e gatilhos de notificações.
+
+IMPORTANTE: publique primeiro os arquivos do site no GitHub. Depois, execute sql/08_notificacoes.sql uma única vez no SQL Editor do Supabase. O script cria uma tabela separada e não apaga dados/tabelas existentes.
+
+O sino e a barra inferior são injetados na interface quando há sessão autenticada. O atalho Mensagens abre a área Community existente. A busca filtra os cards visíveis no feed Twitter.
+
+Teste necessário após publicar: sessão autenticada, inserção de capítulo, publicação Twitter e publicação Social; conferir se os outros usuários recebem avisos.
