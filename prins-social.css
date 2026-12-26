@@ -561,3 +561,146 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
    padding:3px 5px!important;font-size:8px!important;
  }
 }
+
+/* Correção estrutural final: controles centralizados na altura do avatar */
+.sx-profile-main .sx-profile-identity-row{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:92px!important;
+  min-height:92px!important;
+  margin-top:-46px!important;
+  margin-bottom:8px!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+.sx-profile-main .sx-profile-identity-row > span.sx-avatar{
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  display:block!important;
+  width:92px!important;
+  height:92px!important;
+  min-width:92px!important;
+  min-height:92px!important;
+  max-width:92px!important;
+  max-height:92px!important;
+  flex:none!important;
+  aspect-ratio:1 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  clip-path:circle(50%)!important;
+  box-sizing:border-box!important;
+}
+.sx-profile-main .sx-profile-identity-row > span.sx-avatar > img{
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.sx-profile-main .sx-profile-identity-row > .sx-profile-controls{
+  position:absolute!important;
+  top:50%!important;
+  right:0!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:7px!important;
+  width:auto!important;
+  max-width:calc(100% - 104px)!important;
+  margin:0!important;
+  padding:0!important;
+}
+.sx-profile-main .sx-profile-identity-row > .sx-profile-controls button{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:3px 8px!important;
+  font-size:9px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+.sx-profile-main .sx-profile-title-row{margin:0!important;padding:0!important}
+.sx-profile-posts .sx-post-head > span.sx-avatar,
+.sx-profile-posts .sx-post-head span.sx-avatar,
+.sx-post-head > span.sx-avatar{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  max-width:38px!important;
+  max-height:38px!important;
+  aspect-ratio:1 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  clip-path:circle(50%)!important;
+  box-sizing:border-box!important;
+}
+.sx-profile-posts .sx-post-head > span.sx-avatar > img,
+.sx-profile-posts .sx-post-head span.sx-avatar > img,
+.sx-post-head > span.sx-avatar > img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+@media(max-width:650px){
+ .sx-profile-main .sx-profile-identity-row{
+   height:82px!important;
+   min-height:82px!important;
+   margin-top:-41px!important;
+ }
+ .sx-profile-main .sx-profile-identity-row > span.sx-avatar{
+   width:82px!important;height:82px!important;
+   min-width:82px!important;min-height:82px!important;
+   max-width:82px!important;max-height:82px!important;
+ }
+ .sx-profile-main .sx-profile-identity-row > .sx-profile-controls{
+   max-width:calc(100% - 92px)!important;
+   gap:4px!important;
+ }
+ .sx-profile-main .sx-profile-identity-row > .sx-profile-controls button{
+   height:24px!important;min-height:24px!important;max-height:24px!important;
+   padding:3px 5px!important;font-size:8px!important;
+ }
+}
