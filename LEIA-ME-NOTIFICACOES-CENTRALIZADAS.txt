@@ -17,3 +17,7 @@ OBSERVAÇÕES:
 - Os cinco arquivos enviados separadamente (prins-cards.css, SOCIAL-SUPABASE.sql, prins-social-app.css, prins-social-app.js e prins-community.js) já estavam presentes no ZIP atual e foram preservados sem alterações.
 - O SQL cria a tabela de notificações e gatilhos; não apaga tabelas nem registros existentes.
 - A notificação aparece dentro do site/app. Push do sistema operacional não está incluído nesta etapa.
+
+
+CORREÇÃO DE COMPATIBILIDADE (28/12/2026):
+Se a tabela prins_notifications já existia de uma tentativa anterior, o SQL agora adiciona actor_id com ALTER TABLE ... ADD COLUMN IF NOT EXISTS. Execute novamente o arquivo sql/09_notificacoes_centralizadas.sql completo. Essa alteração não apaga registros existentes.
