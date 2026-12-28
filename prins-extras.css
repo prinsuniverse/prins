@@ -86,3 +86,28 @@ html[data-theme="light"] img[src*="logo-prins"]{border-radius:10px}
 .tw-filter-tabs button.active{color:#f0dce4;border-color:#8d3152}
 .tw-notifications{border-radius:4px;border:1px solid #38202a;background:#100c0e;padding:14px;margin:0 0 16px}
 @media(max-width:600px){.tw-notebook-compose,.tw-note-card{padding:14px}.tw-journal-tools{align-items:flex-start}.tw-note-card .tw-metrics{gap:10px;flex-wrap:wrap}.tw-note-card .tw-demo-metrics{margin-left:0}.tw-note-title{font-size:20px}}
+
+/* Capítulos: leitura e edição em tela cheia */
+.reader-overlay{padding:0!important;place-items:stretch!important}
+.reader-overlay .reader{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border:0!important;padding:14px clamp(16px,5vw,40px) 24px!important}
+.reader-overlay .reader>*{width:100%;max-width:760px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+.cap-overlay{padding:0!important;place-items:stretch!important}
+.cap-overlay>.card{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box;border:0!important;border-radius:0!important;padding:16px clamp(14px,4vw,40px)!important}
+.cap-overlay>.card>*{max-width:900px;margin-left:auto;margin-right:auto}
+.cap-overlay textarea[name="body"]{width:100%;box-sizing:border-box;height:54dvh!important;min-height:260px;font-size:18px!important;line-height:1.7}
+.cap-busca{display:flex;gap:8px;margin:6px 0}
+.cap-busca input{flex:1;min-width:0;font-size:16px}
+.cap-acoes{position:sticky;bottom:-16px;background:#151212;padding:10px 0;z-index:2;flex-wrap:wrap}
+
+/* escrita em tela cheia */
+.cap-overlay>.card{display:flex!important;flex-direction:column}
+.cap-overlay>.card>*{width:100%;box-sizing:border-box}
+.cap-overlay .sectionhead{margin:0 0 6px!important;flex:none}
+.cap-overlay .sectionhead h2{font-size:22px!important;margin:0}
+.cap-overlay .sectionhead{flex-wrap:nowrap;gap:8px;align-items:center}
+.cap-overlay .cap-mais{margin-left:auto}
+.cap-foco .cap-col{display:flex!important;flex-direction:column;flex:1;min-height:0;gap:8px}
+.cap-foco .cap-extra,.cap-foco .chapter-markdown-help,.cap-foco .eyebrow{display:none!important}
+.cap-foco .cap-texto{display:flex!important;flex-direction:column;flex:1;min-height:0}
+.cap-overlay .cap-foco textarea[name="body"],.cap-overlay>.cap-foco textarea[name="body"]{flex:1;height:auto!important;min-height:200px;resize:none}
+.cap-foco .cap-acoes{position:static;flex:none;padding:6px 0 0}

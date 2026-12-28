@@ -51,9 +51,19 @@ function actions(p){
   if(p.net==='texto')d.append(icon('rep',p.reposts||0,null,'Reposts'));
   if(owns(byId(p.account_id)))d.append(button('Editar',()=>postForm(p),'so-edit'));
   return d}
+// várias fotos na mesma publicação: desliza para o lado
+function carousel(p,a,open){
+  const paths=[p.image_path,...(p.extra_paths||[])].filter(Boolean),wrap=el('div','so-car'),track=el('div','so-track'),count=el('span','so-count',`1/${paths.length}`),dots=el('div','so-dots');
+  paths.forEach((path,i)=>{const b=button('',open,'so-photo');b.append(img(path,'',`${p.body||'Foto de '+a.name} (${i+1})`));track.append(b);dots.append(el('i',i?'':'on'))});
+  const step=d=>track.scrollBy({left:d*track.clientWidth,behavior:'smooth'});
+  const prev=button('‹',()=>step(-1),'so-arrow so-prev'),next=button('›',()=>step(1),'so-arrow so-next');prev.setAttribute('aria-label','Foto anterior');next.setAttribute('aria-label','Próxima foto');
+  track.onscroll=()=>{const n=Math.round(track.scrollLeft/(track.clientWidth||1));count.textContent=`${n+1}/${paths.length}`;[...dots.children].forEach((d,i)=>d.className=i===n?'on':'')};
+  // deslizar as fotos não troca de publicação
+  wrap.ontouchstart=wrap.ontouchend=e=>e.stopPropagation();
+  wrap.append(track,count,prev,next,dots);return wrap}
 function card(p){
   const a=byId(p.account_id),c=el('article','so-post');if(!a)return c;c.append(header(a));
-  if(p.image_path){const b=button('',()=>openPost(p.id),'so-photo');b.append(img(p.image_path,'',p.body||'Foto de '+a.name));c.append(b,actions(p));
+  if(p.image_path){let b;if(p.extra_paths?.length)b=carousel(p,a,()=>openPost(p.id));else{b=button('',()=>openPost(p.id),'so-photo');b.append(img(p.image_path,'',p.body||'Foto de '+a.name))}c.append(b,actions(p));
     if(p.body){const t=el('p','so-text');t.append(el('b','',a.handle+' '),p.body);c.append(t)}}
   else c.append(el('p','so-text so-big',p.body),actions(p));
   return c}
@@ -76,11 +86,11 @@ function openPost(id){
 function form(title,fields,onSave,onDelete){
   const body=sheet(title),f=el('form','so-form');
   fields.forEach(([name,label,value,type,options])=>{const l=el('label','',label),i=el(type==='select'?'select':type==='area'?'textarea':'input');i.name=name;
-    if(type==='select')options.forEach(([v,t])=>i.append(new Option(t,v)));else if(type==='file'){i.type='file';i.accept='image/*'}else i.maxLength=type==='area'?2000:60;
-    if(type!=='file')i.value=value??'';l.append(i);f.append(l)});
+    if(type==='select')options.forEach(([v,t])=>i.append(new Option(t,v)));else if(type==='file'||type==='files'){i.type='file';i.accept='image/*';i.multiple=type==='files'}else i.maxLength=type==='area'?2000:60;
+    if(type!=='file'&&type!=='files')i.value=value??'';l.append(i);f.append(l)});
   const ok=el('button','btn','Salvar');f.append(ok);
   if(onDelete)f.append(button('Excluir',()=>confirm('Excluir definitivamente?')&&attempt(async()=>{await onDelete();closeModal();await refresh()}),'pc-del'));
-  f.onsubmit=e=>{e.preventDefault();attempt(async()=>{ok.disabled=true;ok.textContent='Salvando…';try{await onSave(Object.fromEntries(new FormData(f)));closeModal();await refresh()}finally{ok.disabled=false;ok.textContent='Salvar'}})};
+  f.onsubmit=e=>{e.preventDefault();attempt(async()=>{ok.disabled=true;ok.textContent='Salvando…';try{await onSave(Object.fromEntries(new FormData(f)),f);closeModal();await refresh()}finally{ok.disabled=false;ok.textContent='Salvar'}})};
   body.append(f)}
 const save=async(table,row,id)=>{const d=await run((id?db().from(table).update(row).eq('id',id):db().from(table).insert(row)).select());
   if(Array.isArray(d)&&!d.length)throw new Error('o banco não salvou. Sua conta não tem permissão para isso')};
@@ -97,8 +107,11 @@ function postForm(p={},kind){
   if(!own.length)return alert('Primeiro toque no seu perfil e depois em "Este é o meu perfil".');
   const net=p.net||kind||'texto',start=p.account_id||(owns(byId(profile))?profile:own[0].id);
   form(p.id?'Editar publicação':net==='foto'?'Nova foto':'Novo texto',[['account_id','Publicar como',start,'select',own.map(a=>[a.id,`@${a.handle}${a.kind==='fa'?' (fã)':''}`])],['body',net==='foto'?'Legenda':'Texto',p.body,'area'],
-    ...(net==='foto'?[['file',p.id?'Trocar foto':'Foto','','file']]:[['reposts','Reposts exibidos',p.reposts]]),['likes','Curtidas exibidas (vazio = reais)',p.likes],['comments_count','Comentários exibidos (vazio = reais)',p.comments_count]],
-    async v=>{const {file,...r}=v;r.net=net;if(file?.size)r.image_path=await upload(file);
+    ...(net==='foto'?[['file',p.id?'Trocar fotos (até 10)':'Fotos (até 10)','','files']]:[['reposts','Reposts exibidos',p.reposts]]),['likes','Curtidas exibidas (vazio = reais)',p.likes],['comments_count','Comentários exibidos (vazio = reais)',p.comments_count]],
+    async(v,formEl)=>{const {file,...r}=v;r.net=net;const files=[...(formEl.querySelector('input[name=file]')?.files||[])];
+      if(files.length>10)throw new Error('Escolha no máximo 10 fotos.');
+      if(files.length){const paths=[];for(const item of files)paths.push(await upload(item));r.image_path=paths[0];
+        if(paths.length>1||p.extra_paths?.length)r.extra_paths=paths.slice(1)}
       if(net==='foto'&&!r.image_path&&!p.image_path)throw new Error('Escolha uma foto.');
       if(net==='texto'&&!r.body.trim())throw new Error('Escreva o texto.');await save('social_posts',r,p.id);tab='texto';profile=null},
     p.id&&(()=>remove('social_posts',p.id)))}
@@ -110,7 +123,7 @@ const members=()=>attempt(async()=>{const used=new Set(),rows=[];
 function createMenu(){
   const body=sheet('Criar'),add=(t,fn)=>body.append(button(t,fn,'so-wide'));
   add('Nova foto',()=>postForm({},'foto'));add('Novo perfil',()=>accountForm());}
-function thumb(p){const a=byId(p.account_id),b=button('',()=>openPost(p.id),'so-photo');b.append(img(p.image_path,'',p.body||'Foto de '+(a?.name||'')));return b}
+function thumb(p){const a=byId(p.account_id),b=button('',()=>openPost(p.id),'so-photo');b.append(img(p.image_path,'',p.body||'Foto de '+(a?.name||'')));if(p.extra_paths?.length)b.append(el('span','so-multi','❐'));return b}
 function profileView(a){
   const box=el('section','so-profile'),top=el('div','so-top'),stats=el('div','so-stats');
   const stat=(v,l)=>{const d=el('div');d.append(el('b','',String(v)),el('small','',l));stats.append(d)};
@@ -142,7 +155,7 @@ function draw(){
     if(a)posts.filter(p=>p.net==='texto').forEach(p=>app.append(card(p)))}
   else posts.forEach(p=>app.append(card(p)));
   if(!posts.length)app.append(el('p','so-empty','Nenhuma publicação ainda.'));
-  app.append(el('small','so-ver','versão 20'))}
+  app.append(el('small','so-ver','versão 22'))}
 async function show(){
   const v=document.getElementById('view');v.replaceChildren(el('h1','page-title','PR!NS Social'),el('p','','Carregando…'));
   try{if(!db())throw new Error('entre na sua conta');await load();draw()}
@@ -154,4 +167,21 @@ async function poll(){if(busy||page!=='social'||modal||document.hidden||!db()||!
   try{const before=JSON.stringify(S);await load();if(!modal&&JSON.stringify(S)!==before)draw()}catch(e){console.warn(e)}finally{busy=false}}
 setInterval(poll,15000);document.addEventListener('visibilitychange',poll);
 const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page==='social')show()};
+})();
+
+// Prévia das fotos escolhidas (Social e Twitter): dá para somar várias escolhas e tirar uma
+(()=>{
+if(window.PRINS_PICKER)return;window.PRINS_PICKER=true;
+const chosen=new WeakMap();
+function show(input){
+  const host=input.closest('label')||input;let box=host.parentElement.querySelector(':scope>.pick-box');
+  if(!box){box=document.createElement('div');box.className='pick-box';host.parentElement.insertBefore(box,host.nextSibling)}
+  box.replaceChildren(...(chosen.get(input)||[]).map((file,i)=>{const b=document.createElement('button'),m=document.createElement(file.type.startsWith('video/')?'video':'img');
+    b.type='button';b.setAttribute('aria-label','Tirar '+file.name);m.src=URL.createObjectURL(file);b.append(m,'×');
+    b.onclick=()=>{const list=chosen.get(input);list.splice(i,1);set(input,list)};return b}));
+}
+function set(input,list){const data=new DataTransfer();list.forEach(f=>data.items.add(f));input.files=data.files;chosen.set(input,list);show(input)}
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches?.('#sx-compose input[name="media"], .so-form input[type="file"][multiple]'))return;
+  const list=[...(chosen.get(i)||[])];for(const f of i.files)if(!list.some(x=>x.name===f.name&&x.size===f.size))list.push(f);set(i,list)},true);
+document.addEventListener('reset',e=>e.target.querySelectorAll('input[type="file"]').forEach(i=>{if(chosen.has(i))set(i,[])}),true);
 })();

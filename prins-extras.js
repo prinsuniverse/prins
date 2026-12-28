@@ -143,3 +143,41 @@ document.addEventListener('selectionchange',()=>{
 const baseReader=window.renderReader;window.renderReader=()=>{baseReader();decorate()};
 
 })();
+
+// Editor de capítulo em tela cheia, com busca dentro do texto
+(()=>{
+function enhance(){
+  const area=document.querySelector('textarea[name="body"][placeholder^="Cole aqui"]:not([data-cheio])');if(!area)return;
+  area.dataset.cheio='1';
+  const card=area.closest('.card');if(!card?.parentElement)return;card.parentElement.classList.add('cap-overlay');
+  const title=card.querySelector('h2');if(title)title.textContent=title.textContent.replace(/chapters/i,'capítulo');
+  card.querySelector('#saveItem')?.parentElement.classList.add('cap-acoes');
+  const bar=document.createElement('div'),find=document.createElement('input'),next=document.createElement('button');
+  bar.className='cap-busca';find.type='search';find.placeholder='Buscar no texto';find.setAttribute('aria-label',find.placeholder);
+  next.type='button';next.className='btn ghost small';next.textContent='Achar';
+  const go=()=>{const q=find.value.toLowerCase(),text=area.value.toLowerCase();if(!q)return;
+    let i=text.indexOf(q,area.selectionEnd);if(i<0)i=text.indexOf(q);if(i<0){next.textContent='Não achei';setTimeout(()=>next.textContent='Achar',1500);return}
+    // cópia invisível com a mesma letra e largura, para medir até onde rolar
+    const cs=getComputedStyle(area),copy=document.createElement('div');
+    for(const k of ['font','lineHeight','letterSpacing','padding','boxSizing','width'])copy.style[k]=cs[k];
+    copy.style.width=area.clientWidth+'px';copy.style.whiteSpace='pre-wrap';copy.style.overflowWrap='break-word';copy.style.position='absolute';copy.style.visibility='hidden';
+    copy.textContent=area.value.slice(0,i);document.body.append(copy);const top=copy.offsetHeight;copy.remove();
+    area.focus();area.setSelectionRange(i,i+q.length);area.scrollTop=Math.max(0,top-area.clientHeight/3);bar.scrollIntoView({block:"start"})};
+  next.onclick=go;find.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  bar.append(find,next);area.before(bar);
+  // o texto vem logo depois do título, para não precisar descer a tela
+  const field=area.closest('.field'),first=field?.parentElement.querySelector('.field');
+  if(first&&first!==field)first.after(field);
+  // modo de escrita: título e texto ocupam a tela; o resto fica em "Detalhes"
+  if(!field)return;
+  card.classList.add('cap-foco');field.classList.add('cap-texto');
+  for(let e=field.parentElement;e&&e!==card;e=e.parentElement)e.classList.add('cap-col');
+  field.parentElement.querySelectorAll(':scope>.field').forEach(f=>{if(f!==field&&f!==first)f.classList.add('cap-extra')});
+  const more=document.createElement('button');more.type='button';more.className='btn ghost small cap-mais';more.textContent='Detalhes do capítulo';
+  more.onclick=()=>{const focus=card.classList.toggle('cap-foco');more.textContent=focus?'Detalhes do capítulo':'Voltar ao texto'};
+  const head=card.querySelector('.sectionhead');head?head.insertBefore(more,head.lastElementChild):bar.append(more);
+  // num capítulo que já existe, o título também fica em "Detalhes"
+  if(first!==field&&first.querySelector('input')?.value)first.classList.add('cap-extra');
+}
+new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});
+})();
