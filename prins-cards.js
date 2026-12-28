@@ -16,6 +16,8 @@ async function sign(path){const c=urls[path];if(c&&c.until>Date.now())return c.u
 function pic(c){const i=el('img');i.alt=`Photocard de ${c.member||c.title}`;i.loading='lazy';
   if(c.image_path)sign(c.image_path).then(u=>i.src=u).catch(()=>i.alt='Imagem indisponível');
   else{const u=safeUrl(c.image_url);if(u){i.referrerPolicy='no-referrer';i.src=u}}
+  // a moldura segue o formato da própria imagem, sem aproximar
+  i.onload=()=>{if(i.naturalWidth&&i.parentElement)i.parentElement.style.aspectRatio=`${i.naturalWidth}/${i.naturalHeight}`};
   i.onerror=()=>{i.removeAttribute('src');i.alt='Imagem indisponível'};return i}
 async function upload(file){
   if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>5e6)throw new Error('Use JPG, PNG, WEBP ou GIF de até 5 MB.');
@@ -45,16 +47,37 @@ function openCard(id){
     if(have)await run(db().from('binder_cards').delete().eq('id',have.id));
     else{const used=new Set(mine.map(x=>x.slot));let s=0;while(used.has(s))s++;await run(db().from('binder_cards').insert({card_id:id,slot:s}))}
     closeModal();await refresh()}),'btn'));
-  if(!have&&mine.length)body.append(btn('Propor troca por esta carta',()=>tradeForm(c),'btn ghost'));
+  ownersList(body,c);
   if(can())body.append(btn('Editar photocard',()=>cardForm(c)))}
-async function tradeForm(want){
+// quem pegou esta carta, com perfil e pedido de troca
+const personName=(name,id)=>{const b=btn('',()=>personView(id,name),'pc-person'),n=el('span','',name);b.append(el('i','',(name||'?')[0].toUpperCase()),n);return b};
+async function ownersList(body,c){
+  const box=el('div','pc-owners');box.append(el('b','','Quem pegou'));body.append(box);
+  if(inBinder(c.id))box.append(el('small','','Você tem esta carta.'));
+  try{const owners=await run(db().rpc('card_owners',{p_card:c.id}));
+    if(!owners.length&&!inBinder(c.id))box.append(el('small','','Ninguém pegou ainda.'));
+    owners.forEach(o=>{const row=el('div','so-row');row.append(personName(o.display_name,o.user_id));
+      if(!inBinder(c.id))row.append(btn('Pedir troca',()=>tradeForm(c,o.user_id),'btn small'));box.append(row)})}
+  catch(e){box.append(el('small','','Não foi possível ver quem pegou: '+e.message))}}
+async function personView(id,name){
+  const body=sheet('Perfil de '+name),head=el('div','pc-person');head.append(el('i','',(name||'?')[0].toUpperCase()),el('span','',name));body.append(head);
+  try{const got=await run(db().rpc('person_cards',{p_user:id}));
+    const list=got.map(x=>cards.find(c=>c.id===x.card_id)).filter(Boolean);
+    body.append(el('small','',`${list.length} photocard(s)`));const g=el('div','pgrid');
+    list.forEach(c=>g.append(cardView(c,inBinder(c.id)?el('small','','Você já tem'):btn('Pedir troca',()=>tradeForm(c,id),'btn small'))));body.append(g)}
+  catch(e){body.append(el('p','so-note','Não foi possível abrir o perfil: '+e.message))}}
+async function tradeForm(want,to){
   const body=sheet('Propor troca');body.append(el('p','','Você quer: '+(want.member||want.title)));
   let owners=[];try{owners=await run(db().rpc('card_owners',{p_card:want.id}))}catch(e){body.append(el('p','',e.message));return}
   if(!owners.length)return body.append(el('p','so-note','Ninguém tem essa carta no binder agora.'));
-  const who=el('select');owners.forEach(o=>who.append(new Option(o.display_name,o.user_id)));
-  const give=el('select');mine.map(m=>cards.find(c=>c.id===m.card_id)).filter(Boolean).forEach(c=>give.append(new Option(c.member||c.title,c.id)));
-  const l1=el('label','','Trocar com'),l2=el('label','','Você oferece');l1.append(who);l2.append(give);
-  const go=btn('Enviar proposta',()=>attempt(async()=>{go.disabled=true;try{await run(db().rpc('trade_create',{p_to:who.value,p_offer:give.value,p_want:want.id}));closeModal();tab='trocas';await refresh()}finally{go.disabled=false}}),'btn');
+  if(!mine.length)return body.append(el('p','so-note','Para pedir uma troca, guarde primeiro alguma carta no seu binder.'));
+  const who=el('select');owners.forEach(o=>who.append(new Option(o.display_name,o.user_id)));if(to)who.value=to;
+  // escolher tocando na foto da carta que vai oferecer
+  const give={value:''},picks=el('div','pc-picks');
+  mine.map(m=>cards.find(c=>c.id===m.card_id)).filter(Boolean).forEach(c=>{const b=btn('',()=>{give.value=c.id;[...picks.children].forEach(x=>x.setAttribute('aria-pressed',x===b))},'pc-pick-card');
+    b.setAttribute('aria-pressed','false');b.append(pic(c),el('small','',c.member||c.title));picks.append(b)});
+  const l1=el('label','','Trocar com'),l2=el('div','so-form');l1.append(who);l2.append(el('span','','Qual carta sua você oferece?'),picks);
+  const go=btn('Enviar proposta',()=>attempt(async()=>{if(!give.value)throw new Error('Toque na carta que você quer oferecer.');go.disabled=true;try{await run(db().rpc('trade_create',{p_to:who.value,p_offer:give.value,p_want:want.id}));closeModal();tab='trocas';await refresh()}finally{go.disabled=false}}),'btn');
   const f=el('div','so-form');f.append(l1,l2,go);body.append(f)}
 function tradesView(v){
   const open=trades.filter(t=>t.status==='pendente'),done=trades.filter(t=>t.status!=='pendente');
@@ -74,6 +97,11 @@ function cardForm(c={}){
     if(type!=='file')i.value=value??'';l.append(i);f.append(l)};
   field('member','Integrante',c.member);field('title','Nome da carta',c.title);field('era','Álbum ou era',c.era);field('rarity','Raridade',c.rarity||'comum','select');field('copies','Quantas cópias existem',c.copies||3);
   field('file',c.id?'Trocar foto (ou use o link)':'Foto do computador ou celular','','file');field('image_url','Ou link da imagem (https://…)',c.image_url);field('note','Observação',c.note);
+  // cortar de novo a foto que a carta já tem
+  if(c.image_path){const again=btn('Cortar a foto atual',()=>attempt(async()=>{again.disabled=true;try{
+      const blob=await run(db().storage.from('prins-images').download(c.image_path)),input=f.querySelector('input[name="file"]'),data=new DataTransfer();
+      data.items.add(new File([blob],'foto.jpg',{type:blob.type||'image/jpeg'}));input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}))}finally{again.disabled=false}}));
+    f.querySelector('input[name="file"]').closest('label').before(again)}
   const ok=el('button','btn','Salvar');f.append(ok);
   if(c.id)f.append(btn('Excluir',()=>confirm('Excluir este photocard para todas as pessoas?')&&attempt(async()=>{await run(db().from('photocards').delete().eq('id',c.id));closeModal();await refresh()}),'pc-del'));
   f.onsubmit=e=>{e.preventDefault();attempt(async()=>{ok.disabled=true;try{
@@ -116,10 +144,39 @@ function draw(){
   if(tab==='binder')return binderView(v);
   if(tab==='trocas')return tradesView(v);
   if(!cards.length)return v.append(el('p','','Nenhum photocard ainda.'));
-  const g=el('div','pgrid');cards.forEach(c=>g.append(cardView(c)));v.append(g)}
+  const g=el('div','pgrid');cards.forEach(c=>g.append(cardView(c)));v.append(g,el('small','pc-ver','photocards versão 3'))}
 const page_=()=>page;
 async function show(){const v=document.getElementById('view');v.replaceChildren(el('h1','page-title','Photocards'),el('p','','Carregando…'));
   try{if(!db()||!me())throw new Error('entre na sua conta');await load();draw()}
   catch(e){if(page_()==='cards')v.replaceChildren(el('h1','page-title','Photocards'),el('p','','Não foi possível carregar: '+e.message+'. Confira se o SQL de photocards foi executado.'))}}
 const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page_()==='cards')show()};
+})();
+
+// Recorte da foto do photocard antes de salvar
+(()=>{
+const FORMATS=[['Original',0],['Photocard',55/85],['Quadrado',1],['Deitado',85/55]];
+function cropper(input){
+  const file=input.files[0],host=input.closest('label');host.parentElement.querySelector(':scope>.crop-box')?.remove();if(!file)return;
+  const box=document.createElement('div');box.className='crop-box';host.after(box);
+  const image=new Image(),canvas=document.createElement('canvas'),zoom=document.createElement('input'),bar=document.createElement('div');
+  let ratio=0,cx,cy;
+  const area=()=>{const r=ratio||image.width/image.height,w=Math.min(image.width,image.height*r)/zoom.value,h=w/r;
+    cx=Math.min(image.width-w/2,Math.max(w/2,cx));cy=Math.min(image.height-h/2,Math.max(h/2,cy));return {x:cx-w/2,y:cy-h/2,w,h}};
+  const draw=(target,max)=>{const a=area(),k=Math.min(1,max/Math.max(a.w,a.h));target.width=Math.round(a.w*k);target.height=Math.round(a.h*k);target.getContext('2d').drawImage(image,a.x,a.y,a.w,a.h,0,0,target.width,target.height)};
+  const apply=()=>{draw(canvas,600);const data=new DataTransfer();
+    if(!ratio&&zoom.value==1)data.items.add(file);else{const out=document.createElement('canvas');draw(out,1600);
+      const bytes=atob(out.toDataURL('image/jpeg',.9).split(',')[1]),buf=Uint8Array.from(bytes,c=>c.charCodeAt(0));data.items.add(new File([buf],'photocard.jpg',{type:'image/jpeg'}))}
+    input.files=data.files};
+  image.onload=()=>{cx=image.width/2;cy=image.height/2;zoom.type='range';zoom.min=1;zoom.max=4;zoom.step=.05;zoom.value=1;zoom.setAttribute('aria-label','Aproximar');
+    FORMATS.forEach(([name,value],n)=>{const b=document.createElement('button');b.type='button';b.textContent=name;if(!n)b.className='on';
+      b.onclick=()=>{ratio=value;zoom.value=1;cx=image.width/2;cy=image.height/2;[...bar.children].forEach(c=>c.className=c===b?'on':'');apply()};bar.append(b)});
+    let last=null;canvas.onpointerdown=e=>{last=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+    canvas.onpointermove=e=>{if(!last)return;const k=area().w/canvas.getBoundingClientRect().width;cx-=(e.clientX-last[0])*k;cy-=(e.clientY-last[1])*k;last=[e.clientX,e.clientY];draw(canvas,600)};
+    canvas.onpointerup=canvas.onpointercancel=()=>{if(last){last=null;apply()}};
+    zoom.oninput=apply;
+    const hint=document.createElement('small');hint.textContent='Arraste a foto para escolher o pedaço e use a barra para aproximar.';
+    box.append(bar,canvas,zoom,hint);apply()};
+  image.src=URL.createObjectURL(file);
+}
+document.addEventListener('change',e=>{const i=e.target;if(i.matches?.('.so-form input[type="file"][name="file"]')&&i.form.querySelector('[name="rarity"]'))cropper(i)});
 })();

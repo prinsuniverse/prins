@@ -44,3 +44,4 @@ html[data-theme="light"] .folder :is(img,.pc-dot){filter:none!important}
 .pc-pick-card{display:flex;flex-direction:column;gap:4px;align-items:center;padding:4px;background:none;border:2px solid transparent;border-radius:10px;color:inherit;cursor:pointer;min-width:0}
 .pc-pick-card[aria-pressed="true"]{border-color:#e0366f;background:#8a123844}
 .pc-pick-card img{width:100%;aspect-ratio:55/85;object-fit:contain;background:#111;border-radius:7px}
+.pc-ver{display:block;text-align:center;opacity:.45;margin-top:14px}

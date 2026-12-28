@@ -1,0 +1,27 @@
+AVISOS COM O SITE FECHADO — para quem cuida do Supabase
+(Este arquivo tem chaves secretas: NÃO suba no GitHub.)
+
+Antes: rode o TUDO-SUPABASE.sql.
+
+1. SQL Editor > New query > cole o PUSH-SUPABASE.sql > Run.
+
+2. Edge Functions > Deploy a new function > Via Editor.
+   Nome: enviar-aviso
+   Apague o exemplo, cole o conteúdo de enviar-aviso.ts e clique em Deploy.
+   Nas configurações da função, DESLIGUE "Verify JWT" e salve.
+
+3. Edge Functions > Secrets > adicione:
+   VAPID_PUBLICA = BDPVNoWRR3u7jNS18T5kw8HQmPBbCMBQUwxSfssJm8DpcHzo6_PmDZ8TZpRmejC_YlkAQcOZW1xEYjySBy_yY7w
+   VAPID_PRIVADA = zxI22KLgv6JY9l9XYqXrMSzhvCMvJZrvSdBmvpCTH9c
+   PUSH_SEGREDO  = zVu03mhhuqLYMnyXsDXRgFGpc58Fu9ZQ
+
+4. Database > Webhooks (ative se pedir) > Create a new hook
+   Nome: avisos
+   Tabela: public.prins_notifications
+   Evento: Insert
+   Tipo: Supabase Edge Functions > enviar-aviso (método POST)
+   HTTP Headers > adicionar:  x-segredo  com o mesmo valor de PUSH_SEGREDO
+   Salvar.
+
+Teste: no celular, toque no sino > Ativar avisos neste aparelho, feche o site
+e peça para outra pessoa publicar algo.
