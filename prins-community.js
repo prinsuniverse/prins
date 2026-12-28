@@ -36,9 +36,10 @@ function sheet(title,post){
   body.append(row(el('strong','',title),button('Fechar',closeModal)));box.append(body);document.body.append(box);
   modal={box,body,post,draft};return body}
 const avatar=a=>a?.avatar_path?img(a.avatar_path,'so-av','Foto de '+a.name):el('span','so-av',(a?.name||'?')[0]);
+const badge=a=>{if(!a?.verified)return null;const b=el('span','so-verified','✓');b.title='Conta verificada';b.setAttribute('aria-label','Conta verificada');return b};
 function header(a){
   const who=button('',()=>{profile=a.id;closeModal();go('social')},'so-who');const t=el('span');
-  t.append(el('b','',a.handle),el('small','',a.kind==='fa'?`${a.name} · conta de fã`:a.name));who.append(avatar(a),t);return who}
+  const nm=el('b','',a.handle);if(a.verified)nm.append(badge(a));t.append(nm,el('small','',a.kind==='fa'?`${a.name} · conta de fã`:a.name));who.append(avatar(a),t);return who}
 const ICONS={like:'M12 20S3 14.5 3 8.6C3 6 5 4 7.5 4c2 0 3.500 1.200 4.500 3 1-1.800 2.500-3 4.500-3C19 4 21 6 21 8.600 21 14.500 12 20 12 20z',com:'M20.5 12a8.500 8.500 0 1 0-4 7.200L21 20.500l-1.300-4.300c.5-1.300.8-2.700.8-4.200z',rep:'M4 11V9a3 3 0 0 1 3-3h12m0 0-3-3m3 3-3 3M20 13v2a3 3 0 0 1-3 3H5m0 0 3 3m-3-3 3-3'};
 function icon(name,value,fn,label,on){
   const b=fn?button('',fn,'so-act'):el('span','so-act');if(on)b.classList.add('on');b.setAttribute('aria-label',label);
@@ -75,7 +76,7 @@ function openPost(id){
   const c=card(p);body.append(c);
   if(list.length>1)body.append(row(i>0&&button('‹ Anterior',()=>move(-1)),i<list.length-1&&button('Próxima ›',()=>move(1))));
   let x=null;c.ontouchstart=e=>x=e.touches[0].clientX;c.ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(x!==null&&Math.abs(d)>70)move(d<0?1:-1)};
-  S.com.filter(m=>m.post_id===id).forEach(m=>{const item=el('div','so-com');item.append(el('b','',m.author_name),el('small','',m.author_handle?' @'+m.author_handle:''),el('p','',m.body));
+  S.com.filter(m=>m.post_id===id).forEach(m=>{const item=el('div','so-com');const who=el('b','',m.author_name);if(byId(m.account_id)?.verified)who.append(badge(byId(m.account_id)));item.append(who,el('small','',m.author_handle?' @'+m.author_handle:''),el('p','',m.body));
     if(m.user_id===me()?.id||admin())item.append(button('Excluir',()=>attempt(async()=>{await run(db().from('social_comments').delete().eq('id',m.id));await refresh()}),'pc-del'));body.append(item)});
   const as=el('select');as.setAttribute('aria-label','Comentar como');as.append(new Option('Comentar com minha conta',''));
   myAccounts().forEach(f=>as.append(new Option(`Como @${f.handle}${f.kind==='fa'?' (fã)':''}`,f.id)));
@@ -97,8 +98,8 @@ const save=async(table,row,id)=>{const d=await run((id?db().from(table).update(r
 const remove=(table,id)=>run(db().from(table).delete().eq('id',id));
 const handleOf=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,30);
 function accountForm(a={}){
-  form(a.id?'Editar perfil':'Novo perfil',[['kind','Tipo',a.kind||'fa','select',[['integrante','Integrante'],['fa','Conta de fã']]],['name','Nome',a.name],['handle','Arroba',a.handle],['bio','Bio',a.bio,'area'],['followers','Seguidores',a.followers],['following','Seguindo',a.following],['file','Foto de perfil','','file']],
-    async v=>{const {file,...r}=v;r.name=r.name.trim();r.handle=handleOf(r.handle);if(!r.name||!r.handle)throw new Error('Preencha o nome e o arroba.');
+  form(a.id?'Editar perfil':'Novo perfil',[['kind','Tipo',a.kind||'fa','select',[['integrante','Integrante'],['fa','Conta de fã']]],['name','Nome',a.name],['handle','Arroba',a.handle],['bio','Bio',a.bio,'area'],['followers','Seguidores',a.followers],['following','Seguindo',a.following],['verified','Conta verificada (selo azul)',a.verified?'sim':'nao','select',[['nao','Não'],['sim','Sim, mostrar o selo']]],['file','Foto de perfil','','file']],
+    async v=>{const {file,...r}=v;r.verified=r.verified==='sim';if(S.acc.length&&!('verified' in S.acc[0]))delete r.verified;r.name=r.name.trim();r.handle=handleOf(r.handle);if(!r.name||!r.handle)throw new Error('Preencha o nome e o arroba.');
       if(S.acc.some(x=>x.id!==a.id&&x.handle===r.handle))throw new Error('Esse arroba já existe.');
       if(file.size)r.avatar_path=await upload(file);if(!a.id&&r.kind==='fa'&&!legacy())r.owner_id=me().id;await save('social_accounts',r,a.id)},
     a.id&&(admin()||a.kind==='fa')&&(async()=>{await remove('social_accounts',a.id);profile=null}))}
@@ -130,7 +131,7 @@ function profileView(a){
   stat(S.posts.filter(p=>p.account_id===a.id).length,'publicações');
   stat(a.followers||S.follows.filter(f=>f.account_id===a.id).length,'seguidores');
   stat(a.following||S.follows.filter(f=>a.owner_id&&f.user_id===a.owner_id).length,'seguindo');
-  top.append(avatar(a),stats);box.append(top,el('b','',a.name),el('p','so-text',a.bio||''));
+  top.append(avatar(a),stats);const title=el('b','',a.name);if(a.verified)title.append(badge(a));box.append(top,title,el('p','so-text',a.bio||''));
   const r=el('div','so-buttons'),add=(t,fn,c='so-wide')=>{const b=button(t,fn,c);r.append(b);return b};
   if(S.canFollow&&a.owner_id!==me()?.id){const on=S.follows.some(f=>f.account_id===a.id&&f.user_id===me()?.id);
     const b=add(on?'Seguindo':'Seguir',()=>attempt(async()=>{b.disabled=true;try{
