@@ -34,7 +34,7 @@
   p.hidden=!opened;
   p.querySelector('.pn-close').onclick=()=>{opened=false;p.hidden=true};
   p.querySelector('.pn-readall').onclick=async()=>{const {error}=await db().from('prins_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',me().id).is('read_at',null);if(error)alert('Não foi possível marcar como lidas: '+error.message);else await load(true)};
-  p.querySelectorAll('[data-pn-id]').forEach(b=>b.onclick=async()=>{const n=items.find(x=>x.id===b.dataset.pnId);if(!n)return;if(!n.read_at){const {error}=await db().from('prins_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('recipient_id',me().id);if(error){alert('Não foi possível atualizar a notificação: '+error.message);return}}opened=false;p.hidden=true;const page=pageNames[n.kind]||n.target_page;if(page&&typeof window.go==='function')window.go(page);await load(true)});
+  p.querySelectorAll('[data-pn-id]').forEach(b=>b.onclick=async()=>{const n=items.find(x=>x.id===b.dataset.pnId);if(!n)return;if(!n.read_at){const {error}=await db().from('prins_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('recipient_id',me().id);if(error){alert('Não foi possível atualizar a notificação: '+error.message);return}}opened=false;p.hidden=true;const page=n.target_page||pageNames[n.kind];if(page&&typeof window.go==='function')window.go(page);await load(true)});
  }
  // Capture before the legacy Twitter click handler to avoid opening its old likes/comments panel.
  document.addEventListener('click',e=>{

@@ -1,23 +1,27 @@
-PR!NS — NOTIFICAÇÕES CENTRALIZADAS
+PR!NS — NOTIFICAÇÕES CENTRALIZADAS (CORREÇÃO)
 
-O que foi integrado:
-- Um único sino na navegação inferior do Twitter, com contador de não lidas.
-- Painel com título, conteúdo, data e hora.
-- Marcar uma notificação ou todas como lidas.
-- Atualização automática a cada 20 segundos enquanto a sessão estiver ativa.
-- Notificações para os outros integrantes quando houver novo capítulo, tweet, foto no PR!NS Social, produto na Store ou photocard.
-- O autor da publicação não recebe aviso da própria ação.
+O pacote preserva os arquivos originais e corrige a migração SQL das notificações.
 
-PUBLICAÇÃO:
-1. Envie todos os arquivos deste ZIP para o GitHub, mantendo a estrutura de pastas.
-2. No Supabase, abra SQL Editor e execute uma vez: sql/09_notificacoes_centralizadas.sql.
-3. Faça login com duas contas diferentes e teste cada tipo de publicação.
+O que foi corrigido:
+- A migração agora atualiza a tabela prins_notifications já existente com ALTER TABLE ADD COLUMN IF NOT EXISTS.
+- target_id é tratado como TEXT, conforme a estrutura atual do banco informada.
+- Os IDs UUID dos conteúdos são convertidos explicitamente para texto.
+- O destino salvo em target_page tem prioridade ao abrir a notificação.
+- O SQL mantém os cinco tipos: chapter, tweet, social_photo, product e photocard.
+- O autor é excluído dos destinatários; tweet_posts usa user_id e produtos usam created_by.
+- Capítulos, fotos sociais e photocards usam auth.uid(), pois as tabelas informadas não possuem coluna própria de autor.
+- Produtos inativos não geram notificação.
+- Os arquivos JS/CSS receberam nova versão na URL para evitar cache antigo.
 
-OBSERVAÇÕES:
-- Os cinco arquivos enviados separadamente (prins-cards.css, SOCIAL-SUPABASE.sql, prins-social-app.css, prins-social-app.js e prins-community.js) já estavam presentes no ZIP atual e foram preservados sem alterações.
-- O SQL cria a tabela de notificações e gatilhos; não apaga tabelas nem registros existentes.
-- A notificação aparece dentro do site/app. Push do sistema operacional não está incluído nesta etapa.
+INSTALAÇÃO:
+1. Faça backup do ZIP/site atual.
+2. Substitua os arquivos do repositório pelos arquivos deste ZIP, mantendo as pastas.
+3. No Supabase SQL Editor, execute sql/09_notificacoes_centralizadas.sql.
+4. Publique o GitHub Pages e atualize o site com recarga forçada/limpeza de cache.
+5. Teste com duas contas autenticadas diferentes.
 
-
-CORREÇÃO DE COMPATIBILIDADE (28/12/2026):
-Se a tabela prins_notifications já existia de uma tentativa anterior, o SQL agora adiciona actor_id com ALTER TABLE ... ADD COLUMN IF NOT EXISTS. Execute novamente o arquivo sql/09_notificacoes_centralizadas.sql completo. Essa alteração não apaga registros existentes.
+IMPORTANTE:
+- O SQL não apaga notificações nem tabelas.
+- As inserções de chapters, social_posts e photocards precisam ocorrer com uma sessão Supabase autenticada. Se algum processo inserir por service_role/backend sem repassar a identidade do autor, auth.uid() será NULL e a função registrará um WARNING, sem criar avisos incorretos.
+- O esquema informado não inclui owner_id em social_accounts, nem created_by em chapters/photocards; por isso não é possível inferir esses autores a partir dessas tabelas.
+- A central envia notificações para os usuários presentes em public.profiles, exceto o autor.
