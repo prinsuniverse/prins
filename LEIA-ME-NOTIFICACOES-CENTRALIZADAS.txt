@@ -1,0 +1,19 @@
+PR!NS — NOTIFICAÇÕES CENTRALIZADAS
+
+O que foi integrado:
+- Um único sino na navegação inferior do Twitter, com contador de não lidas.
+- Painel com título, conteúdo, data e hora.
+- Marcar uma notificação ou todas como lidas.
+- Atualização automática a cada 20 segundos enquanto a sessão estiver ativa.
+- Notificações para os outros integrantes quando houver novo capítulo, tweet, foto no PR!NS Social, produto na Store ou photocard.
+- O autor da publicação não recebe aviso da própria ação.
+
+PUBLICAÇÃO:
+1. Envie todos os arquivos deste ZIP para o GitHub, mantendo a estrutura de pastas.
+2. No Supabase, abra SQL Editor e execute uma vez: sql/09_notificacoes_centralizadas.sql.
+3. Faça login com duas contas diferentes e teste cada tipo de publicação.
+
+OBSERVAÇÕES:
+- Os cinco arquivos enviados separadamente (prins-cards.css, SOCIAL-SUPABASE.sql, prins-social-app.css, prins-social-app.js e prins-community.js) já estavam presentes no ZIP atual e foram preservados sem alterações.
+- O SQL cria a tabela de notificações e gatilhos; não apaga tabelas nem registros existentes.
+- A notificação aparece dentro do site/app. Push do sistema operacional não está incluído nesta etapa.
