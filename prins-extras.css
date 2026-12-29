@@ -165,3 +165,39 @@ html[data-theme="light"] img[src*="logo-prins"]{border-radius:10px}
   }
   .reader-overlay .reader-title{margin-top:10px!important}
 }
+
+
+/* Navegação compacta e padronizada do leitor */
+.reader-overlay .reader-nav{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;gap:6px!important;
+  padding:0!important;margin:10px 0 0!important;
+}
+.reader-overlay .reader-nav .btn{
+  box-sizing:border-box!important;flex:1 1 0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  margin:0!important;padding:0 8px!important;
+  line-height:1!important;font-size:8px!important;
+  white-space:nowrap!important;border-width:1px!important;
+}
+.reader-overlay .reader-top-actions .btn{
+  box-sizing:border-box!important;height:30px!important;min-height:30px!important;
+  max-height:30px!important;line-height:1!important;
+  border-width:1px!important;margin:0!important;
+}
+.sx-product-gallery{
+  display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;
+  scrollbar-width:thin;
+}
+.sx-product-gallery img{
+  flex:0 0 76px;width:76px;height:76px;object-fit:cover;
+  border:1px solid #38202a;border-radius:4px;
+}
+@media(max-width:560px){
+  .reader-overlay .reader-nav{gap:5px!important;margin-top:8px!important}
+  .reader-overlay .reader-nav .btn{
+    height:32px!important;min-height:32px!important;max-height:32px!important;
+    padding:0 4px!important;font-size:7px!important;letter-spacing:0!important;
+  }
+}
