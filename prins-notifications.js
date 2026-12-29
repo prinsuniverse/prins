@@ -19,7 +19,7 @@ async function read(list){if(!list.length)return;const {error}=await db().from('
 function draw(){
   bell.hidden=!me()?.id;const n=unread().length;bell.textContent='🔔';bell.setAttribute('aria-label',`Notificações: ${n} não lidas`);if(n)bell.append(el('b','',String(n)));
   const dot=document.getElementById('sx-bottom-notifications');if(dot&&!dot.dataset.pa){dot.dataset.pa='1';dot.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();open=true;draw()},true)}
-  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'));
+  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'),el('small','','versão 4'));
   if('Notification' in window&&Notification.permission!=='granted'){const b=el('button','new','Ativar avisos neste aparelho');b.onclick=async()=>{const r=await Notification.requestPermission();if(r!=='granted')alert('O navegador bloqueou os avisos. Libere nas configurações do site.');else{await subscribe();show('PR!NS',pushed?'Avisos ativados neste aparelho!':'Avisos ativados enquanto o site estiver aberto.')}draw()};panel.append(b)}
   if(problem)panel.append(el('p','','Não foi possível carregar os avisos: '+problem));
   items.forEach(x=>{const b=el('button',x.read_at||x.is_read?'':'new');b.append(el('strong','',x.title||x.message||'Novidade'),el('div','',x.body||''),el('small','',new Date(x.created_at).toLocaleString('pt-BR')));b.onclick=()=>read([x]);panel.append(b)});
@@ -45,4 +45,39 @@ async function load(){
 bell.onclick=()=>{open=!open;draw();if(open)load()};
 let tries=0;const first=setInterval(()=>{if(me()?.id||++tries>60){clearInterval(first);load()}},1000);
 setInterval(load,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();
+// PR!NS: mantém a pessoa conectada ao recarregar e volta para a mesma página
+(()=>{
+const gate=document.getElementById('prinsAuthGate');if(!gate)return;
+if(window.PRINS_SESSAO)return;window.PRINS_SESSAO=true;
+// se o armazenamento do navegador lotar, libera o cache do site para não perder o login
+const safe=fn=>()=>{try{fn()}catch(e){console.warn(e);try{localStorage.removeItem('prinsData')}catch{}}};
+if(typeof window.save==='function')window.save=safe(window.save);
+if(typeof window.savePinterestBoards==='function')window.savePinterestBoards=safe(window.savePinterestBoards);
+
+let logged=false,wanted='';
+try{logged=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));wanted=sessionStorage.getItem('prinsPage')||''}catch{}
+const card=gate.querySelector('.prins-auth-card'),wait=document.createElement('p');
+wait.textContent='Entrando…';wait.style.cssText='color:#eee;text-align:center';
+let waiting=false;
+const showForm=()=>{if(!waiting)return;waiting=false;card.hidden=false;wait.remove()};
+if(logged){waiting=true;card.hidden=true;gate.append(wait);
+  // erro, sessão vencida ou demora: volta a mostrar o formulário
+  const status=document.getElementById('prinsAuthStatus'),error=document.getElementById('prinsAuthError');
+  new MutationObserver(()=>{if(error.textContent||/Entre com|Não foi possível|Configuração/.test(status.textContent))showForm()}).observe(card,{subtree:true,childList:true,characterData:true});
+  setTimeout(showForm,20000)}
+
+// volta para onde a pessoa estava: aba, capítulo aberto e altura da tela (não depende de render)
+let restored=false,at=null;try{at=JSON.parse(sessionStorage.getItem('prinsOnde'))}catch{}
+const reading=()=>{try{return document.querySelector('.reader-overlay')?data.chapters[readerGroup[readerPosition]]?.title||null:null}catch{return null}};
+function remember(){if(!restored||!gate.hidden)return;
+  try{const r=document.querySelector('.reader-overlay .reader');sessionStorage.setItem('prinsOnde',JSON.stringify({page,y:scrollY,cap:reading(),capY:r?.scrollTop||0}))}catch{}}
+function restore(){
+  if(restored||!gate.hidden)return;restored=true;showForm();clearInterval(timer);
+  if(at){let to=at.page==='profile'?'tweets':at.page;if(to&&to!=='admin'&&to!==page)go(to);
+    setTimeout(()=>{const n=at.cap?data.chapters.findIndex(c=>c.title===at.cap):-1;
+      if(n>=0){readChapter(n);setTimeout(()=>{const r=document.querySelector('.reader-overlay .reader');if(r)r.scrollTop=at.capY},400)}else scrollTo(0,at.y||0)},900)}
+  setTimeout(()=>setInterval(remember,700),1800);
+  addEventListener('pagehide',remember)}
+const timer=setInterval(restore,100);
 })();
