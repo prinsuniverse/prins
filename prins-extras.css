@@ -201,3 +201,16 @@ html[data-theme="light"] img[src*="logo-prins"]{border-radius:10px}
     padding:0 4px!important;font-size:7px!important;letter-spacing:0!important;
   }
 }
+
+
+/* Alinhamento visual dos controles do cabeçalho */
+.reader-overlay .reader-top-actions .reader-edit-outside{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  box-sizing:border-box!important;
+}
+.reader-overlay .reader-top-actions .reader-edit-outside span{
+  text-align:center!important;
+}
