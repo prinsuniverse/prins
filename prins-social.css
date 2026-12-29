@@ -704,3 +704,6 @@ footer .sx-install-btn{margin-top:12px;min-height:30px;padding:7px 13px;font-siz
    padding:3px 5px!important;font-size:8px!important;
  }
 }
+
+/* Editar perfil e Voltar para o feed: abaixo da capa */
+.sx-profile-main .sx-profile-identity-row > .sx-profile-controls{top:calc(50% + 8px)!important;transform:none!important}
