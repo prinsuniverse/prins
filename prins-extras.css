@@ -214,3 +214,40 @@ html[data-theme="light"] img[src*="logo-prins"]{border-radius:10px}
 .reader-overlay .reader-top-actions .reader-edit-outside span{
   text-align:center!important;
 }
+
+
+/* Store: carrossel horizontal com uma imagem por vez */
+.sx-product-carousel{
+  position:relative;display:flex;flex-wrap:nowrap;gap:0;
+  width:100%;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.sx-product-carousel::-webkit-scrollbar{display:none}
+.sx-product-carousel>img{
+  display:block;flex:0 0 100%;width:100%;height:auto;
+  aspect-ratio:1/1;object-fit:cover;scroll-snap-align:start;
+}
+.sx-product-count{
+  position:absolute;right:10px;bottom:10px;padding:4px 8px;
+  border-radius:20px;background:rgba(0,0,0,.72);color:#fff;
+  font-size:11px;pointer-events:none;
+}
+.sx-manager-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sx-manager-row>div{flex:1 1 100px;min-width:0}
+.sx-manager-row [data-sx-edit-product],.sx-manager-row [data-sx-delete-product]{
+  min-height:32px;padding:6px 9px;font-size:11px
+}
+/* Ações de marcação ficam no alto do leitor, longe do menu nativo de seleção */
+.reader-overlay .pc-pick{
+  position:fixed!important;top:118px!important;bottom:auto!important;
+  left:50%!important;transform:translateX(-50%)!important;
+  z-index:99999!important;
+  max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.55)!important;
+}
+@media(max-width:560px){
+  .reader-overlay .pc-pick{top:112px!important}
+}
