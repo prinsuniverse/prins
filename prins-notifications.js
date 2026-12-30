@@ -19,12 +19,17 @@ async function read(list){if(!list.length)return;const {error}=await db().from('
 function draw(){
   bell.hidden=!me()?.id;const n=unread().length;bell.textContent='🔔';bell.setAttribute('aria-label',`Notificações: ${n} não lidas`);if(n)bell.append(el('b','',String(n)));
   const dot=document.getElementById('sx-bottom-notifications');if(dot&&!dot.dataset.pa){dot.dataset.pa='1';dot.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();open=true;draw()},true)}
-  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'),el('small','','versão 4'));
+  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'),el('small','','versão 5'));
   if('Notification' in window&&Notification.permission!=='granted'){const b=el('button','new','Ativar avisos neste aparelho');b.onclick=async()=>{const r=await Notification.requestPermission();if(r!=='granted')alert('O navegador bloqueou os avisos. Libere nas configurações do site.');else{await subscribe();show('PR!NS',pushed?'Avisos ativados neste aparelho!':'Avisos ativados enquanto o site estiver aberto.')}draw()};panel.append(b)}
   if(problem)panel.append(el('p','','Não foi possível carregar os avisos: '+problem));
   items.forEach(x=>{const b=el('button',x.read_at||x.is_read?'':'new');b.append(el('strong','',x.title||x.message||'Novidade'),el('div','',x.body||''),el('small','',new Date(x.created_at).toLocaleString('pt-BR')));b.onclick=()=>read([x]);panel.append(b)});
   if(!items.length&&!problem)panel.append(el('p','','Nenhuma notificação por enquanto.'));
   if(unread().length){const all=el('button','','Marcar todas como lidas');all.onclick=()=>read(unread());panel.append(all)}
+  const clear=(label,list)=>{if(!list.length)return;const c=el('button','',label);c.onclick=async()=>{
+    if(!confirm(label+'? Isso não pode ser desfeito.'))return;
+    const {data,error}=await db().from('prins_notifications').delete().in('id',list.map(x=>x.id)).select();
+    if(error||!data?.length)alert('Não foi possível limpar: '+(error?.message||'falta rodar o NOTIFICACOES-BUBBLE.sql no Supabase'));await load()};panel.append(c)};
+  clear('Limpar as já lidas',items.filter(x=>x.read_at||x.is_read));clear('Limpar todas',items);
   const close=el('button','','Fechar');close.onclick=()=>{open=false;draw()};panel.append(close)}
 async function show(title,body){
   if(!('Notification' in window)||Notification.permission!=='granted')return;const o={body,icon:'icone-192.png',badge:'icone-192.png'};

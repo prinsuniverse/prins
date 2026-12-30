@@ -45,13 +45,14 @@ function profile(app,p){
   app.append(btn('Abrir conversa',()=>go_('chat'),'bb-btn bb-main'));
   if(owns(p))app.append(btn('Editar perfil',()=>profileForm(p)))}
 function bubbles(box,p){
+  const order=[...new Set(thread(p).filter(m=>m.fan_id).map(m=>m.fan_id))],anon=m=>'Fã '+(order.indexOf(m.fan_id)+1);
   const mineSide=m=>p.owner_id===me().id?!m.fan_id:m.fan_id===me().id;
   box.replaceChildren(...thread(p).map(m=>{const row=el('div',mineSide(m)?'bb-msg me':'bb-msg'),b=el('div','bb-bubble');
-    if(p.owner_id===me().id&&m.fan_id)b.append(el('b','',m.fan_name||'Fã'));
+    if(p.owner_id===me().id&&m.fan_id)b.append(el('b','',anon(m)));
     if(m.image_path)b.append(img(m.image_path,'','Foto enviada'));if(m.body)b.append(el('span','',m.body));
     const meta=el('small','',time(m.created_at));
     if(m.fan_id===me().id||(!m.fan_id&&owns(p)))meta.append(btn('apagar',()=>confirm('Apagar esta mensagem?')&&attempt(async()=>{await run(db().from('bubble_messages').delete().eq('id',m.id));await load();draw()}),'bb-del'));
-    if(!mineSide(m))row.append(m.fan_id?el('span','bb-av bb-small',(m.fan_name||'F')[0]):avatar(p,'bb-av bb-small'));
+    if(!mineSide(m))row.append(m.fan_id?el('span','bb-av bb-small','?'):avatar(p,'bb-av bb-small'));
     row.append(b,meta);return row}));
   box.scrollTop=box.scrollHeight}
 function chat(app,p){
