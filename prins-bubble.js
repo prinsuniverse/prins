@@ -77,5 +77,6 @@ async function show(){const v=document.getElementById('view');v.replaceChildren(
 setInterval(async()=>{if(busy||page!=='bubble'||view==='form'||document.hidden||!me())return;busy=true;
   try{await load();if(view!=='form'&&JSON.stringify([people,msgs])!==last){const typed=document.querySelector('.bb-bar input:not([type=file])')?.value;draw();const i=document.querySelector('.bb-bar input:not([type=file])');if(i&&typed)i.value=typed}}catch(e){console.warn(e)}finally{busy=false}},8000);
 document.querySelector('.nav button[data-page="bubble"]')?.addEventListener('click',()=>{view='list'});
+window.prinsOpenBubble=id=>{view='chat';openId=id;go('bubble')};
 const base=window.render;window.render=(...a)=>{base(...a);if(page==='bubble')show()};
 })();

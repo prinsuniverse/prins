@@ -167,7 +167,9 @@ let busy=false;
 async function poll(){if(busy||page!=='social'||modal||document.hidden||!db()||!me())return;busy=true;
   try{const before=JSON.stringify(S);await load();if(!modal&&JSON.stringify(S)!==before)draw()}catch(e){console.warn(e)}finally{busy=false}}
 setInterval(poll,15000);document.addEventListener('visibilitychange',poll);
-const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page==='social')show()};
+let wanted=null;
+window.prinsOpenSocial=id=>{profile=null;tab='texto';wanted=id;go('social')};
+const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page==='social')show().then(()=>{if(wanted){openPost(wanted);wanted=null}})};
 })();
 
 // Prévia das fotos escolhidas (Social e Twitter): dá para somar várias escolhas e tirar uma

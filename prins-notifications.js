@@ -19,10 +19,10 @@ async function read(list){if(!list.length)return;const {error}=await db().from('
 function draw(){
   bell.hidden=!me()?.id;const n=unread().length;bell.textContent='🔔';bell.setAttribute('aria-label',`Notificações: ${n} não lidas`);if(n)bell.append(el('b','',String(n)));
   const dot=document.getElementById('sx-bottom-notifications');if(dot&&!dot.dataset.pa){dot.dataset.pa='1';dot.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();open=true;draw()},true)}
-  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'),el('small','','versão 5'));
+  panel.hidden=!open||bell.hidden;if(panel.hidden)return;panel.replaceChildren(el('b','','Notificações'),el('small','','versão 6'));
   if('Notification' in window&&Notification.permission!=='granted'){const b=el('button','new','Ativar avisos neste aparelho');b.onclick=async()=>{const r=await Notification.requestPermission();if(r!=='granted')alert('O navegador bloqueou os avisos. Libere nas configurações do site.');else{await subscribe();show('PR!NS',pushed?'Avisos ativados neste aparelho!':'Avisos ativados enquanto o site estiver aberto.')}draw()};panel.append(b)}
   if(problem)panel.append(el('p','','Não foi possível carregar os avisos: '+problem));
-  items.forEach(x=>{const b=el('button',x.read_at||x.is_read?'':'new');b.append(el('strong','',x.title||x.message||'Novidade'),el('div','',x.body||''),el('small','',new Date(x.created_at).toLocaleString('pt-BR')));b.onclick=()=>read([x]);panel.append(b)});
+  items.forEach(x=>{const b=el('button',x.read_at||x.is_read?'':'new');b.append(el('strong','',x.title||x.message||'Novidade'),el('div','',x.body||''),el('small','',new Date(x.created_at).toLocaleString('pt-BR')));b.onclick=()=>{go_to(x);read([x])};panel.append(b)});
   if(!items.length&&!problem)panel.append(el('p','','Nenhuma notificação por enquanto.'));
   if(unread().length){const all=el('button','','Marcar todas como lidas');all.onclick=()=>read(unread());panel.append(all)}
   const clear=(label,list)=>{if(!list.length)return;const c=el('button','',label);c.onclick=async()=>{
@@ -42,11 +42,28 @@ async function subscribe(){
     const subn=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
     const {error}=await db().rpc('salvar_aparelho',{p_dados:subn.toJSON()});if(error)throw error;pushed=true}
   catch(e){console.warn('aviso com site fechado:',e.message)}}
+// leva ao lugar exato de cada aviso
+function go_to(n){
+  const t=(n.title||'').toLowerCase(),id=n.target_id;open=false;draw();
+  document.querySelectorAll('.so-overlay,.reader-overlay').forEach(e=>e.remove());
+  if(n.kind==='chapter'){go('universe');const i=data.chapters.findIndex(c=>c.id===id);if(i>=0)setTimeout(()=>readChapter(i),200)}
+  else if(n.kind==='twitter'){go('tweets');let tries=0;const find=setInterval(()=>{const e=id&&document.querySelector(`#view [data-id="${CSS.escape(id)}"],#view [data-post-id="${CSS.escape(id)}"],#view [data-tweet-id="${CSS.escape(id)}"]`);
+      if(e)(e.closest('article')||e).scrollIntoView({block:'center'});if(e||++tries>20)clearInterval(find)},300)}
+  else if(t.includes('bubble'))window.prinsOpenBubble?window.prinsOpenBubble(id):go('bubble');
+  else if(t.includes('no talk'))window.prinsOpenTalk?window.prinsOpenTalk(id):go('talk');
+  else if(t.includes('troca'))window.prinsOpenCards?window.prinsOpenCards('troca'):go('cards');
+  else if(t.includes('photocard'))window.prinsOpenCards?window.prinsOpenCards('carta',id):go('cards');
+  else window.prinsOpenSocial?window.prinsOpenSocial(id):go('social')}
+// aviso tocado no celular
+let pending=new URLSearchParams(location.search).get('aviso');
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.aviso){pending=e.data.aviso;load()}});
+function openPending(){const n=pending&&items.find(x=>x.id===pending);if(!n||!document.getElementById('prinsAuthGate')?.hidden&&document.getElementById('prinsAuthGate'))return;pending=null;
+  history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{go_to(n);read([n])},1500)}
 async function load(){
   if(!db()||!me()?.id){draw();return}
   const {data,error}=await db().from('prins_notifications').select('*').eq('recipient_id',me().id).order('created_at',{ascending:false}).limit(50);
   problem=error?error.message:'';if(!error){items=data||[];const fresh=seen?unread().filter(n=>!seen.has(n.id)):[];seen=new Set(items.map(n=>n.id));await subscribe();if(!pushed)fresh.slice(0,3).forEach(n=>show(n.title||'PR!NS',n.body||''))}
-  draw()}
+  draw();openPending()}
 bell.onclick=()=>{open=!open;draw();if(open)load()};
 let tries=0;const first=setInterval(()=>{if(me()?.id||++tries>60){clearInterval(first);load()}},1000);
 setInterval(load,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});

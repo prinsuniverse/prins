@@ -149,7 +149,9 @@ const page_=()=>page;
 async function show(){const v=document.getElementById('view');v.replaceChildren(el('h1','page-title','Photocards'),el('p','','Carregando…'));
   try{if(!db()||!me())throw new Error('entre na sua conta');await load();draw()}
   catch(e){if(page_()==='cards')v.replaceChildren(el('h1','page-title','Photocards'),el('p','','Não foi possível carregar: '+e.message+'. Confira se o SQL de photocards foi executado.'))}}
-const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page_()==='cards')show()};
+let wanted=null;
+window.prinsOpenCards=(kind,id)=>{tab=kind==='troca'?'trocas':'galeria';wanted=kind==='carta'?id:null;go('cards')};
+const base=window.render;window.render=(...a)=>{base(...a);closeModal();if(page_()==='cards')show().then(()=>{if(wanted){openCard(wanted);wanted=null}})};
 })();
 
 // Recorte da foto do photocard antes de salvar

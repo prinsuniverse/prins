@@ -8,4 +8,4 @@ self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='G
 self.addEventListener('push',event=>{let d={};try{d=event.data.json()}catch{}
   event.waitUntil(self.registration.showNotification(d.title||'PR!NS',{body:d.body||'',icon:'icone-192.png',badge:'icone-192.png',tag:d.id}))});
 self.addEventListener('notificationclick',event=>{event.notification.close();
-  event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>list[0]?list[0].focus():clients.openWindow('./')))});
+  const id=event.notification.tag||'';event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{if(list[0]){list[0].postMessage({aviso:id});return list[0].focus()}return clients.openWindow('./?aviso='+encodeURIComponent(id))}))});
